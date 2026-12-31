@@ -121,17 +121,44 @@ interface PhoneLocation {
   from?: { x: number; y: number };
 }
 /**
- * The guided walk of the side-by-side demo. On the map she turns exactly as
- * the bracelet's arrows say: straight on, left, left, and in at the gate.
+ * The guided walk of the side-by-side demo. Every part brings her closer to
+ * home, and she turns as the bracelet's arrows say: straight on, left, left.
  */
 export const WALK_ROUTE = [
-  { id: "start", x: 315, y: 153, place: "Willow Road", distance: "" },
-  { id: "walk-garden", x: 104, y: 180, place: "Garden gate", distance: "150 m from home" },
-  { id: "walk-bakery", x: 92, y: 288, place: "The bakery", distance: "130 m from home" },
-  { id: "walk-gate", x: 142, y: 271, place: "Blue gate", distance: "Almost home" },
+  {
+    id: "walk-start",
+    x: 390,
+    y: 156,
+    place: "Willow Road",
+    distance: "400 m from home",
+  },
+  {
+    id: "walk-garden",
+    x: 265,
+    y: 138,
+    place: "Garden gate",
+    distance: "240 m from home",
+  },
+  {
+    id: "walk-bakery",
+    x: 190,
+    y: 188,
+    place: "The bakery",
+    distance: "120 m from home",
+  },
+  {
+    id: "walk-gate",
+    x: 176,
+    y: 230,
+    place: "Blue gate",
+    distance: "Almost home",
+  },
 ];
 export function phoneLocation(snapshot: SessionSnapshot | null): PhoneLocation {
-  const leg = WALK_ROUTE.findIndex((stop) => stop.id === snapshot?.slide.id);
+  const slide = snapshot?.slide.id ?? "";
+  if (slide === "zone-out" || slide === "family-call")
+    return { ...WALK_ROUTE[0], outside: true };
+  const leg = WALK_ROUTE.findIndex((stop) => stop.id === slide);
   if (leg > 0)
     return { ...WALK_ROUTE[leg], outside: false, from: WALK_ROUTE[leg - 1] };
   const messages = phoneMessages(snapshot);

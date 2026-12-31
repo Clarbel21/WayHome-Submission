@@ -11,11 +11,6 @@ function WalkRoute({ at }: { at: { x: number; y: number } }) {
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path
-        d={line([...WALK_ROUTE, { x: 168, y: 255 }])}
-        stroke="#fffef9"
-        strokeWidth="15"
-      />
-      <path
         d={line([...WALK_ROUTE.slice(now), { x: 168, y: 255 }])}
         stroke="#5d8a4f"
         strokeWidth="4"
@@ -26,6 +21,22 @@ function WalkRoute({ at }: { at: { x: number; y: number } }) {
         stroke="#5d8a4f"
         strokeWidth="6"
       />
+      <g
+        fill="#35513f"
+        stroke="#fffef8"
+        strokeWidth="4"
+        paintOrder="stroke"
+        fontFamily="Inter,system-ui,sans-serif"
+        fontSize="15"
+        fontWeight="600"
+      >
+        <text x="262" y="105" textAnchor="middle">
+          Garden
+        </text>
+        <text x="164" y="174" textAnchor="end">
+          Bakery
+        </text>
+      </g>
       {WALK_ROUTE.slice(1).map((stop) => (
         <circle
           key={stop.id}
@@ -148,6 +159,25 @@ export function PhoneMap({
           stroke="#fffef9"
           strokeWidth="12"
         />
+        {/* The community garden, beside the garden gate. */}
+        <path
+          d="M222 78Q262 58 296 84T284 124Q252 128 228 116T222 78"
+          fill="#d7e2c4"
+        />
+        {/* The street she takes home from Willow Road. */}
+        {[
+          ["#dfddcf", "22"],
+          ["#fffdf5", "16"],
+        ].map(([stroke, width]) => (
+          <path
+            key={stroke}
+            d="M450 165L265 138L190 188L168 255"
+            fill="none"
+            stroke={stroke}
+            strokeWidth={width}
+            strokeLinejoin="round"
+          />
+        ))}
         <path
           d="M40 80Q90 33 157 60T151 119Q96 154 47 122Z"
           fill="none"
@@ -185,7 +215,7 @@ export function PhoneMap({
         />
         {location.from ? (
           <WalkRoute at={location} />
-        ) : (
+        ) : location.x === WALK_ROUTE[0].x ? null : (
           <path
             d={`M168 255Q199 277 233 240T${location.x} ${location.y}`}
             fill="none"
