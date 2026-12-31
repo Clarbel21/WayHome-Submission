@@ -11,7 +11,7 @@ const saved = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("wayhome-v1")!).state);
 
 async function openFresh(page: Page) {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(phone(page)).toBeVisible();

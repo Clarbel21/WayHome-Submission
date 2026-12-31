@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 // caregiver phone must still clear the bottom nav at the presenter sizes.
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });

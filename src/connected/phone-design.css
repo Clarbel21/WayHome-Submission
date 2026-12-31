@@ -1482,3 +1482,17 @@
 .cg-app .cg-police-alert.is-done .cg-message-icon {
   background: #5d8a4f;
 }
+
+/* Inside the drawn phone of the side-by-side demo: clear the camera island. */
+.phone-app.cg-app.is-embedded {
+  padding-top: 40px;
+}
+.cg-app.is-embedded .cg-notification {
+  top: 52px;
+}
+.cg-app.is-embedded h1:focus {
+  outline: none;
+}
+html:has(.cg-app.is-embedded) {
+  scrollbar-width: none;
+}

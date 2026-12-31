@@ -4,7 +4,7 @@ test("wearer and caregiver phone sit side by side and share working check-ins", 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const wearer = page.getByRole("region", {
     name: "A familiar friend.",
     exact: true,
@@ -133,7 +133,7 @@ test("phone hardware keeps portrait proportions and navigation stays fixed while
     { width: 1920, height: 1080 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/#/together");
+    await page.goto("/#/together?classic");
     const phone = page.locator(".care-phone");
     const box = (await phone.boundingBox())!;
     expect(box.height / box.width).toBeGreaterThan(2);
@@ -182,7 +182,7 @@ test("phone hardware keeps portrait proportions and navigation stays fixed while
 test("SOS remains discoverable while caregiver browses tools", async ({
   page,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.getByRole("button", { name: "Care tools", exact: true }).click();
   await page
     .getByRole("button", { name: "SOS Hold for 3 seconds", exact: true })

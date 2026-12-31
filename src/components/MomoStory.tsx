@@ -1,85 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  Check,
-  Leaf,
-  Phone,
-  PhoneOff,
-  Play,
-  ShieldAlert,
-  Siren,
-  X,
-} from "lucide-react";
-import { PhoneMap } from "../connected/PhoneMap";
-import { phoneLocation, POLICE_STATION } from "../connected/phoneExperience";
-import { usePhonePerson } from "../connected/phoneProfile";
-import type { SessionSnapshot } from "../connected/types";
-import "../connected/connected.css";
-import "../connected/phone-design.css";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Phone } from "lucide-react";
+import type { EmbeddedMessage } from "../connected/embedded";
 import "../presentation/presentation.css";
-import { useCallTimer } from "../presentation/CallCard";
-import { scriptCues } from "../presentation/scriptStory";
-import { disposeTheatreAudio, useTheatre } from "../presentation/theatre";
-import {
-  VoiceCompanion,
-  type VoiceWatchHandle,
-} from "../presentation/VoiceCompanion";
+import { disposeTheatreAudio } from "../presentation/theatre";
+import { VoiceCompanion } from "../presentation/VoiceCompanion";
 import { useStore } from "../store";
+import { ResolveSOSButton } from "./ResolveSOSButton";
+import { SOSButton } from "./SOSButton";
 import {
-  exitMomoStory,
+  callFamily,
+  incidentOpen,
   momoScenes,
+  momoSnapshot,
+  phoneCall,
   showMomoScene,
+  stopMomoStory,
   useMomoStory,
 } from "./momoStoryStore";
 import "./momo-story.css";
 
-/** Demo controls: start button, then the scene list with Back and Next. */
-export function MomoStoryControls({
-  disabled,
-  onStart,
-}: {
-  disabled: boolean;
-  onStart: () => void;
-}) {
+/** Demo controls: the scene list with Back and Next. */
+export function MomoStoryControls() {
   const { index, error } = useMomoStory();
-  const incidentOpen = useStore(
-    (s) =>
-      s.mode === "EMERGENCY_SIMULATED" ||
-      (!!s.incident && s.incident.stage !== "resolved"),
-  );
-  // A real SOS always gets the normal watch and phone back.
+  const sos = useStore((s) => incidentOpen(s));
   useEffect(() => {
-    if (incidentOpen) exitMomoStory();
-  }, [incidentOpen]);
-  useEffect(
-    () => () => {
-      exitMomoStory();
+    showMomoScene(0);
+    return () => {
+      stopMomoStory();
       disposeTheatreAudio();
-    },
-    [],
-  );
-  if (index === null)
-    return (
-      <button
-        type="button"
-        className="demo-chip presenter-start"
-        disabled={disabled}
-        onClick={() => {
-          onStart();
-          showMomoScene(0);
-        }}
-      >
-        <Play size={15} aria-hidden="true" /> Momo’s story
-      </button>
-    );
+    };
+  }, []);
   const last = index === momoScenes.length - 1;
   return (
-    <section className="momo-controls" aria-label="Momo’s story">
-      <span className="demo-stage-label">
-        Momo’s story · {index + 1} of {momoScenes.length}
-      </span>
+    <section
+      className="momo-controls demo-stage-chips"
+      aria-label="Demo controls"
+    >
+      <span className="demo-stage-label">Momo’s story</span>
       <ol>
         {momoScenes.map((scene, i) => (
           <li key={scene.id}>
@@ -87,6 +44,7 @@ export function MomoStoryControls({
               type="button"
               className={`demo-chip ${i === index ? "active" : ""}`}
               aria-current={i === index ? "step" : undefined}
+              disabled={sos}
               onClick={() => showMomoScene(i)}
             >
               <span className="momo-step" aria-hidden="true">
@@ -98,38 +56,133 @@ export function MomoStoryControls({
         ))}
       </ol>
       {error && <p role="alert">{error}</p>}
-      <div className="momo-nav">
-        <button
-          type="button"
-          className="demo-chip"
-          aria-label="Previous scene"
-          disabled={index === 0}
-          onClick={() => showMomoScene(index - 1)}
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="demo-chip presenter-start"
-          onClick={() => showMomoScene(last ? 0 : index + 1)}
-        >
-          {last ? "Start again" : "Next"}
-          <ArrowRight size={15} aria-hidden="true" />
-        </button>
-      </div>
-      <button type="button" className="demo-chip" onClick={exitMomoStory}>
-        <X size={15} aria-hidden="true" /> Exit story
-      </button>
+      {sos ? (
+        <ResolveSOSButton />
+      ) : (
+        <div className="momo-nav">
+          <button
+            type="button"
+            className="demo-chip"
+            aria-label="Previous scene"
+            disabled={index === 0}
+            onClick={() => showMomoScene(index - 1)}
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="demo-chip presenter-start"
+            onClick={() => showMomoScene(last ? 0 : index + 1)}
+          >
+            {last ? "Start again" : "Next"}
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
 
-/** The current bracelet: Momo fills the screen; the side button is Next. */
+/** Same placeholder details as firmware/sd-card/wayhome/id-tag.txt. */
+const ID_TAG = {
+  name: "Mary Tan",
+  note: "Dementia",
+  contacts: [
+    ["Sam (son)", "+86 138 0000 0001"],
+    ["Lily (daughter)", "+86 139 0000 0002"],
+  ],
+};
+
+function PhoneGlyph() {
+  return <Phone fill="currentColor" strokeWidth={0} aria-hidden="true" />;
+}
+
+function IdTagPage() {
+  return (
+    <div className="mb-screen mb-tag">
+      <small>MY NAME IS</small>
+      <strong>{ID_TAG.name}</strong>
+      <em>{ID_TAG.note}</em>
+      <p>If I seem lost, please call:</p>
+      {ID_TAG.contacts.map(([who, number]) => (
+        <div key={number}>
+          <span>{who}</span>
+          <b>
+            <PhoneGlyph /> {number}
+          </b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Heartbeat page. The number is simulated, as on the bracelet. */
+function HeartPage() {
+  const [bpm, setBpm] = useState(72);
+  const call = useMomoStory((s) => (s.familyCall ? s.call : null));
+  useEffect(() => {
+    const timer = window.setInterval(
+      () =>
+        setBpm((n) =>
+          Math.max(66, Math.min(78, n + Math.floor(Math.random() * 3) - 1)),
+        ),
+      2500,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  if (call)
+    return (
+      <div className="mb-screen mb-call">
+        <span className={call.status === "ringing" ? "is-ringing" : ""}>
+          <PhoneGlyph />
+        </span>
+        <strong>
+          {call.status === "ringing" ? "Calling family" : "Family answered"}
+        </strong>
+        <small>{call.status === "ringing" ? "Ringing..." : "Connected"}</small>
+        <button type="button" onClick={() => phoneCall("hangup")}>
+          End call
+        </button>
+      </div>
+    );
+  return (
+    <div className="mb-screen mb-heart">
+      <svg viewBox="0 0 410 502" aria-hidden="true">
+        <path d="M56 260a149 149 0 0 1 298 0" stroke="#2a4334" />
+        <path
+          d="M56 260a149 149 0 0 1 298 0"
+          stroke="#e8727a"
+          pathLength={130}
+          strokeDasharray={`${bpm} 200`}
+        />
+      </svg>
+      <span className="mb-heart-word">
+        <i style={{ animationDuration: `${60 / bpm}s` }} /> Heart
+      </span>
+      <strong>{bpm}</strong>
+      <small>beats per minute</small>
+      <button type="button" onClick={callFamily}>
+        <PhoneGlyph /> Call family
+      </button>
+    </div>
+  );
+}
+
+const pages = ["tag", "momo", "heart"] as const;
+const pageNames = { tag: "ID tag", momo: "Momo", heart: "Heartbeat" };
+
+/**
+ * The current bracelet: ID tag | Momo | heartbeat. Pages follow the finger, a
+ * tap on Momo or the side button is Next, and holding for 3 s sends SOS.
+ */
 export function MomoBracelet() {
-  const index = useMomoStory((s) => s.index) ?? 0;
+  const { index, page } = useMomoStory();
+  const battery = useStore((s) => s.battery);
   const screen = useRef<HTMLDivElement>(null);
-  const voice = useRef<VoiceWatchHandle>(null);
+  const press = useRef<{ x: number; timer: number } | null>(null);
   const [scale, setScale] = useState(1);
+  const [drag, setDrag] = useState(0);
+  const at = pages.indexOf(page);
   useEffect(() => {
     const element = screen.current;
     if (!element) return;
@@ -139,179 +192,178 @@ export function MomoBracelet() {
     fit();
     return () => observer.disconnect();
   }, []);
+  useEffect(() => () => window.clearTimeout(press.current?.timer), []);
+  const go = (to: number) =>
+    pages[to] && useMomoStory.setState({ page: pages[to] });
+  const next = () => {
+    if (page !== "momo") go(1);
+    else if (index < momoScenes.length - 1) showMomoScene(index + 1);
+  };
+  const cancel = () => {
+    window.clearTimeout(press.current?.timer);
+    press.current = null;
+    setDrag(0);
+  };
   return (
-    <div className="momo-bracelet" aria-label="WayHome bracelet with Momo">
-      <img
-        src={`${import.meta.env.BASE_URL}story/wayhome-watch.png`}
-        alt=""
-        draggable={false}
-      />
-      <div className="story-screen-aperture" ref={screen}>
-        <div className="story-live-ui" style={{ transform: `scale(${scale})` }}>
-          <VoiceCompanion ref={voice} />
+    <>
+      <div className="momo-bracelet" aria-label="WayHome bracelet with Momo">
+        <img
+          src={`${import.meta.env.BASE_URL}story/wayhome-watch.png`}
+          alt=""
+          draggable={false}
+        />
+        <div
+          className="story-screen-aperture"
+          ref={screen}
+          data-page={page}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            const onButton = (e.target as Element).closest("button");
+            if (!onButton) e.currentTarget.setPointerCapture(e.pointerId);
+            press.current = {
+              x: e.clientX,
+              timer: window.setTimeout(() => {
+                cancel();
+                useStore.getState().event("SOS");
+                go(1);
+              }, 3000),
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!press.current) return;
+            const moved = (e.clientX - press.current.x) / scale;
+            if (Math.abs(moved) < 8 && !drag) return;
+            window.clearTimeout(press.current.timer);
+            const blocked = moved > 0 ? at === 0 : at === pages.length - 1;
+            setDrag(blocked ? 0 : Math.max(-300, Math.min(300, moved)));
+          }}
+          onPointerUp={(e) => {
+            if (!press.current) return;
+            const moved = (e.clientX - press.current.x) / scale;
+            cancel();
+            if (moved > 45) go(at - 1);
+            else if (moved < -45) go(at + 1);
+            else if (
+              Math.abs(moved) < 8 &&
+              page === "momo" &&
+              !(e.target as Element).closest("button")
+            )
+              next();
+          }}
+          onPointerCancel={cancel}
+          onPointerLeave={() => press.current && cancel()}
+        >
+          <div
+            className="story-live-ui"
+            style={{ transform: `scale(${scale})` }}
+          >
+            <div
+              className={`mb-track ${drag ? "is-dragging" : ""}`}
+              style={{ transform: `translateX(${drag - at * 300}px)` }}
+            >
+              <div className="mb-page" inert={page !== "tag"}>
+                <IdTagPage />
+              </div>
+              <div className="mb-page" inert={page !== "momo"}>
+                <VoiceCompanion callActs />
+                <span
+                  className="mb-status"
+                  aria-label={`Connected, battery ${battery}%`}
+                >
+                  <i />
+                  <b style={{ "--level": battery / 100 } as React.CSSProperties} />
+                  {battery}%
+                </span>
+              </div>
+              <div className="mb-page" inert={page !== "heart"}>
+                <HeartPage />
+              </div>
+            </div>
+          </div>
         </div>
+        <SOSButton
+          label="Side button: press for next; SOS"
+          className="momo-side-button"
+          onShortPress={next}
+        />
       </div>
-      <button
-        type="button"
-        className="momo-side-button"
-        aria-label="Bracelet side button, next scene"
-        disabled={index === momoScenes.length - 1}
-        onClick={() => showMomoScene(index + 1)}
-      />
-    </div>
+      <nav className="momo-pages" aria-label="Bracelet pages">
+        {pages.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={page === name}
+            onClick={() => useMomoStory.setState({ page: name })}
+          >
+            {pageNames[name]}
+          </button>
+        ))}
+      </nav>
+    </>
   );
 }
 
-function storySnapshot(index: number): SessionSnapshot {
-  const scene = momoScenes[index];
-  const activity = momoScenes
-    .slice(0, index + 1)
-    .some((item) => item.id === "notice")
-    ? [{ id: "notice", text: "Presentation: Momo notices a change.", at: 0 }]
-    : [];
-  return {
-    id: "side-by-side",
-    revision: index,
-    expiresAt: 0,
-    ended: false,
-    presenterOnline: true,
-    phoneOnline: true,
-    slide: {
-      id: scene.id,
-      title: scene.label,
-      index,
-      total: momoScenes.length,
-    },
-    incident: { key: null, active: false },
-    call: null,
-    activity,
-  };
-}
-
-/** Her son's phone, in the caregiver app's current design. Nothing is dialled. */
+/** Sam's phone: the real caregiver app, fed by this page instead of a pairing. */
 export function MomoStoryPhone() {
-  const index = useMomoStory((s) => s.index) ?? 0;
-  const call = useTheatre((s) => s.call);
-  const time = useCallTimer(call);
-  const person = usePhonePerson();
-  const scene = momoScenes[index].id;
-  const snapshot = useMemo(() => storySnapshot(index), [index]);
-  const location = phoneLocation(snapshot);
-  const notify = scriptCues[scene].notify;
-  const [help, setHelp] = useState<"ask" | "calling" | "done">("ask");
-  useEffect(() => setHelp("ask"), [index]);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ scale: 0.6, height: 844 });
   useEffect(() => {
-    if (help !== "calling") return;
-    const timer = window.setTimeout(() => setHelp("done"), 1800);
-    return () => clearTimeout(timer);
-  }, [help]);
-  const outside = location.outside;
+    const element = screen.current;
+    if (!element) return;
+    const fit = () => {
+      const scale = element.clientWidth / 390;
+      setSize({ scale, height: element.clientHeight / scale });
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    fit();
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const send = () =>
+      frame.current?.contentWindow?.postMessage(
+        { wayhomeSnapshot: momoSnapshot() },
+        window.location.origin,
+      );
+    const receive = (event: MessageEvent) => {
+      if (
+        event.source !== frame.current?.contentWindow ||
+        event.origin !== window.location.origin
+      )
+        return;
+      const message = event.data as EmbeddedMessage;
+      if (message?.wayhomePhone === "ready") send();
+      if (message?.wayhomePhone === "call") phoneCall(message.action);
+    };
+    window.addEventListener("message", receive);
+    const stop = [
+      useMomoStory.subscribe((now, before) => {
+        if (now.revision !== before.revision || now.call !== before.call)
+          send();
+      }),
+      useStore.subscribe((now, before) => {
+        if (now.incident !== before.incident) send();
+      }),
+    ];
+    return () => {
+      window.removeEventListener("message", receive);
+      stop.forEach((off) => off());
+    };
+  }, []);
   return (
     <div className="care-phone momo-phone" aria-label="Sam’s phone">
       <div className="phone-island" aria-hidden="true" />
-      <div className="cg-app momo-phone-app">
-        {scene === "call" && call !== "none" ? (
-          <section className="momo-call" aria-label="Call from the bracelet">
-            <small>{call === "ringing" ? "INCOMING CALL" : "CONNECTED"}</small>
-            <span className="cg-avatar">{person.initials}</span>
-            <h2>{person.first}</h2>
-            <p>
-              {call === "ringing"
-                ? "Calling from her bracelet"
-                : `${time} · Blue gate, Oak Street`}
-            </p>
-            <div>
-              {call === "ringing" && (
-                <button
-                  type="button"
-                  className="is-answer"
-                  onClick={() => useTheatre.setState({ call: "connected" })}
-                >
-                  <Phone size={22} aria-hidden="true" />
-                  Answer
-                </button>
-              )}
-              <button
-                type="button"
-                className="is-end"
-                onClick={() => useTheatre.setState({ call: "none" })}
-              >
-                <PhoneOff size={22} aria-hidden="true" />
-                {call === "ringing" ? "Decline" : "End call"}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <>
-            <header className="momo-phone-head">
-              <Leaf size={16} aria-hidden="true" />
-              <strong>WayHome</strong>
-              <span className="cg-avatar">{person.initials}</span>
-            </header>
-            <PhoneMap snapshot={snapshot} police={scene === "police"} expanded />
-            {scene === "police" ? (
-              <section className="momo-police" aria-label="Police help">
-                <h2>
-                  {help === "done" ? (
-                    <Check size={18} aria-hidden="true" />
-                  ) : (
-                    <ShieldAlert size={18} aria-hidden="true" />
-                  )}
-                  {help === "done"
-                    ? "Help is on the way"
-                    : `${person.first} needs your help`}
-                </h2>
-                <p>
-                  <Siren size={14} aria-hidden="true" /> {POLICE_STATION.name} ·{" "}
-                  {POLICE_STATION.distance}
-                </p>
-                {help === "ask" ? (
-                  <>
-                    <button
-                      type="button"
-                      className="cg-primary"
-                      onClick={() => setHelp("calling")}
-                    >
-                      Yes, call them for me <Phone size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="cg-secondary"
-                      onClick={() => setHelp("calling")}
-                    >
-                      I’ll call them myself
-                    </button>
-                  </>
-                ) : (
-                  <p role="status">
-                    {help === "calling"
-                      ? "Calling and sharing her location…"
-                      : `The police know where ${person.first} is.`}
-                  </p>
-                )}
-              </section>
-            ) : (
-              <section
-                className={`momo-update ${outside && notify?.[2] ? "is-urgent" : ""}`}
-                role="status"
-              >
-                <span>
-                  {notify ? <Bell size={17} /> : <Check size={17} />}
-                </span>
-                <div>
-                  <strong>
-                    {notify?.[0] ??
-                      (outside ? "Momo is checking in" : "All is calm")}
-                  </strong>
-                  <p>
-                    {notify?.[1] ?? `${location.place} · ${location.distance}`}
-                  </p>
-                </div>
-              </section>
-            )}
-            <small className="momo-note">Demo only · nothing is dialled</small>
-          </>
-        )}
+      <div className="momo-phone-screen" ref={screen}>
+        <iframe
+          ref={frame}
+          title="Sam’s phone app"
+          src={`${import.meta.env.BASE_URL}#/phone?demo`}
+          style={{
+            height: size.height,
+            transform: `scale(${size.scale})`,
+          }}
+        />
       </div>
     </div>
   );

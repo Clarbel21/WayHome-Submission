@@ -207,7 +207,7 @@ export function PresenterStory({ onStart }: { onStart: () => void }) {
             : undefined
         }
       >
-        <Play size={15} aria-hidden="true" /> Safety story
+        <Play size={15} aria-hidden="true" /> Play the story
       </button>
     );
 

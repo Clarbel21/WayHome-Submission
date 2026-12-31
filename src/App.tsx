@@ -11,8 +11,11 @@ import {
   CheckInDemo,
   FamilyResponse,
 } from "./components/CheckInSupport";
-import { MomoBracelet, MomoStoryPhone } from "./components/MomoStory";
-import { useMomoStory } from "./components/momoStoryStore";
+import {
+  MomoBracelet,
+  MomoStoryControls,
+  MomoStoryPhone,
+} from "./components/MomoStory";
 import { RouteFocus } from "./components/RouteFocus";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
@@ -860,8 +863,15 @@ function Companion() {
   const s = useStore();
   const t = useT();
   const story = usePresenterSession((s) => s.view);
-  const momoStory = useMomoStory((m) => m.index !== null);
-  const presenting = story !== null || momoStory;
+  // /together shows the current bracelet and phone app. The earlier four-button
+  // watch and its demo moments stay at /together?classic.
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const latest =
+    pathname === "/together" &&
+    !params.has("classic") &&
+    !params.has("disorientation");
+  const presenting = story !== null;
   const [selectedDeviceView, setDeviceView] = useState<
     "together" | "watch" | "caregiver"
   >("together");
@@ -874,9 +884,15 @@ function Companion() {
         <Brand />
         <div className="stage-header-actions">
           <LangSwitch />
-          <Link to="/demo" className="text-button">
-            {t("demoControls")} <ArrowRight size={16} />
-          </Link>
+          {latest ? (
+            <Link to="/together?classic" className="text-button">
+              Earlier version
+            </Link>
+          ) : (
+            <Link to="/demo" className="text-button">
+              {t("demoControls")} <ArrowRight size={16} />
+            </Link>
+          )}
           <Link className="text-button" to="/" onClick={s.closeDemo}>
             {t("exitDemo")}
           </Link>
@@ -924,11 +940,13 @@ function Companion() {
             >
               <Phone size={15} /> {t("viewCaregiver")}
             </button>
-            <Link to="/demo">
-              <Radio size={15} /> {t("viewDemo")}
-            </Link>
+            {!latest && (
+              <Link to="/demo">
+                <Radio size={15} /> {t("viewDemo")}
+              </Link>
+            )}
           </nav>
-          <DeviceConnect />
+          {!latest && <DeviceConnect />}
         </div>
         {story && (
           <p className="presenter-caption" role="status">
@@ -944,9 +962,9 @@ function Companion() {
               <div className="device-caption">
                 <span>01 / CAREGIVER</span>
                 <h2 id="caregiver-view-title">{t("littleCloser")}</h2>
-                <p>{s.settings.caregiver}'s phone interface</p>
+                <p>{latest ? "Sam" : s.settings.caregiver}'s phone interface</p>
               </div>
-              {momoStory ? <MomoStoryPhone /> : <CaregiverPhone />}
+              {latest ? <MomoStoryPhone /> : <CaregiverPhone />}
             </section>
           )}
           {deviceView !== "caregiver" && (
@@ -959,14 +977,14 @@ function Companion() {
                 <h2 id="wearer-view-title" tabIndex={-1}>
                   {t("familiarFriend")}
                 </h2>
-                <p>{s.settings.wearer}'s interface</p>
+                <p>{latest ? "Mum" : s.settings.wearer}'s interface</p>
               </div>
-              {momoStory ? (
+              {latest ? (
                 <MomoBracelet />
               ) : (
                 <Wearable key={presenting ? "story" : "normal"} />
               )}
-              {!momoStory && (
+              {!latest && (
               <button
                 type="button"
                 className="button explore-memories"
@@ -984,7 +1002,7 @@ function Companion() {
                 {t("exploreMemories")}
               </button>
               )}
-              {!safetyReady() && (
+              {!latest && !safetyReady() && (
                 <p
                   id="memories-availability"
                   className="companion-memory-notice"
@@ -998,7 +1016,7 @@ function Companion() {
           )}
         </div>
         <div className="stage-toolbar">
-          <DemoStage presenter />
+          {latest ? <MomoStoryControls /> : <DemoStage presenter />}
           <div className="companion-foot">
             <ShieldCheck size={15} /> Educational simulation · no real emergency
             calls · {buildLabel}
@@ -1249,7 +1267,7 @@ function CaregiverRoutes() {
           path="library"
           element={
             <>
-              <Link className="button light" to="/together">
+              <Link className="button light" to="/together?classic">
                 Close Memory Library
               </Link>
               <CaregiverMemoryLibrary />

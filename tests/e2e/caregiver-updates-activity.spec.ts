@@ -8,7 +8,7 @@ const watch = (page: Page) => page.locator(".watch-area .watch").first();
 const phone = (page: Page) => page.locator(".care-phone.cpui").first();
 
 async function fresh(page: Page) {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => {
     localStorage.removeItem("wayhome-v1");
     sessionStorage.clear();
@@ -72,7 +72,7 @@ test("a Talk utterance reaches Updates and check-in help is recorded", async ({
   await page
     .getByRole("button", { name: "Start feeling check-in", exact: true })
     .click();
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await phone(page)
     .getByRole("button", { name: "Updates", exact: true })
     .click();

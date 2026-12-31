@@ -64,7 +64,7 @@ test("record, export, replace and delete a family call message", async ({
       return play.call(this);
     };
   });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await openRecorder(page);
   const row = jamie(page);
   await row.getByRole("button", { name: "Start recording" }).click();

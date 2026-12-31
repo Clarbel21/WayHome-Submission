@@ -38,7 +38,7 @@ test("Talk uses the latest G4 memory lines and photos for people and places", as
   page,
 }) => {
   await page.setViewportSize({ width: 880, height: 700 });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const phone = page.locator(".care-phone").first();
   await phone.getByRole("button", { name: "Care tools", exact: true }).click();
   await phone.getByRole("button", { name: /Family & memories/ }).click();
@@ -121,7 +121,7 @@ test("the bakery offer accepts spoken and tapped answers, then resumes quiet tim
       },
     });
   });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await openChat(page);
   const ask = async () => {
     await sayToMomo(page, "Tell me about the moon.");
@@ -161,7 +161,7 @@ test("the bakery offer accepts spoken and tapped answers, then resumes quiet tim
 test("SOS preempts a memory photo and stops the Talk session", async ({
   page,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await openChat(page);
   await sayToMomo(page, "tell me about the bakery");
   await expectMemory(page, "bakery", "I love their muffins.");

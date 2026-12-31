@@ -8,7 +8,7 @@ const phone = (page: Page) => page.locator(".care-phone").first();
 
 test("ring, no answer, try the next person, answered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await watch(page).getByRole("button", { name: "Call family", exact: true }).click();

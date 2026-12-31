@@ -26,7 +26,7 @@ test("Home speaks each route step, respects the Care tools mute, and cancels on 
         .wayhomeSpeechEvents;
       if (events) events.length = 0;
     });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const watch = page.locator(".watch-area").first();
   const phone = page.locator(".care-phone").first();
   const start = () =>

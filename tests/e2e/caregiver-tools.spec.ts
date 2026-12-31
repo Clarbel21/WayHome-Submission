@@ -32,7 +32,7 @@ async function section(page: Page, value: string) {
 test("phone contacts validate, persist, reorder, protect required caregiver and restore focus on Cancel/Escape", async ({
   page,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await section(page, "contacts");
   await page.getByRole("button", { name: "Add contact", exact: true }).click();
   const dialog = page.getByRole("dialog", {
@@ -107,7 +107,7 @@ test("phone contacts validate, persist, reorder, protect required caregiver and 
 test("phone landmark upload and metadata approvals stay separate; cancel and Close Library restore phone", async ({
   page,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await section(page, "landmarks");
   await page.getByRole("button", { name: "Add landmark", exact: true }).click();
   const editor = page.getByRole("dialog", {
@@ -173,7 +173,7 @@ test("okay offers next actions, memory root Back/Exit restore wearer and guidanc
   page,
   context,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page
     .getByRole("button", { name: "Send a check-in", exact: true })
     .click();
@@ -197,7 +197,7 @@ test("okay offers next actions, memory root Back/Exit restore wearer and guidanc
   await page.getByRole("button", { name: "Places", exact: true }).click();
   await expect(page.locator(".wos-game-question")).toBeVisible();
   await page.getByRole("button", { name: "Back to home", exact: true }).click();
-  await expect(page).toHaveURL(/#\/together$/);
+  await expect(page).toHaveURL(/#\/together\?classic$/);
   await expect(page.locator(".wos-game-host")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Explore Memories", exact: true })
@@ -207,7 +207,7 @@ test("okay offers next actions, memory root Back/Exit restore wearer and guidanc
     .locator(".wos-memories")
     .getByRole("button", { name: "Close", exact: true })
     .click();
-  await expect(page).toHaveURL(/#\/together$/);
+  await expect(page).toHaveURL(/#\/together\?classic$/);
   await page.getByRole("button", { name: "Help me home", exact: true }).click();
   const care = await context.newPage();
   await care.goto("/#/demo");
@@ -234,7 +234,7 @@ test("okay offers next actions, memory root Back/Exit restore wearer and guidanc
 test("policy, optional journey, navigation roots and walkthrough exits work without a backend", async ({
   page,
 }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await section(page, "policy");
   await page.getByLabel("Repeated check-in delay (seconds)").fill("12");
   await page
@@ -307,7 +307,7 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/#/together");
+    await page.goto("/#/together?classic");
     async function fits() {
       const boxes = await page.evaluate(() => {
         const r = (q: string) => {
@@ -362,7 +362,7 @@ test("mobile and 200% equivalent reflow preserve both interfaces and keyboard di
     { width: 640, height: 360 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/#/together");
+    await page.goto("/#/together?classic");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -393,11 +393,11 @@ test("standalone library close and Maybe later return to their parent interface"
   await page
     .getByRole("link", { name: "Close Memory Library", exact: true })
     .click();
-  await expect(page).toHaveURL(/#\/together$/);
+  await expect(page).toHaveURL(/#\/together\?classic$/);
   await page
     .getByRole("button", { name: "Explore Memories", exact: true })
     .click();
   await page.getByRole("button", { name: "Maybe later", exact: true }).click();
-  await expect(page).toHaveURL(/#\/together$/);
+  await expect(page).toHaveURL(/#\/together\?classic$/);
   await expect(page.locator(".wos-memories")).toHaveCount(0);
 });

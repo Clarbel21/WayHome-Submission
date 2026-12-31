@@ -12,6 +12,34 @@ import { ArrowLeft, ArrowRight, ArrowUp, Phone, Siren } from "lucide-react";
 import { useCallTimer } from "./CallCard";
 import { BLUE_GATE_PHOTO, PHOTO_TURN } from "./scriptStory";
 
+/** Momo's own storyboard pictures while she calls, as on the real bracelet. */
+function CallActs() {
+  const call = useTheatre((t) => t.call);
+  const [tick, setTick] = useState(0);
+  const active = call === "ringing" || call === "connected";
+  useEffect(() => {
+    setTick(0);
+    if (!active) return;
+    const timer = window.setInterval(() => setTick((n) => n + 1), 700);
+    return () => clearInterval(timer);
+  }, [active, call]);
+  if (!active) return null;
+  const shown =
+    call === "ringing" ? (tick % 2 ? "call" : "lift") : tick % 4 ? "listen" : "call";
+  return (
+    <div className="voice-watch-acts" aria-hidden="true">
+      {["lift", "call", "listen"].map((name) => (
+        <img
+          key={name}
+          src={`${import.meta.env.BASE_URL}story/momo/${name}.webp`}
+          alt=""
+          hidden={name !== shown}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** The staged call, shown at the top of the watch while Momo stays visible. */
 function WatchCall() {
   const call = useTheatre((t) => t.call);
@@ -132,8 +160,11 @@ function DirectionPop() {
 }
 
 /** One screen, no touch targets or visible words. The side button owns input. */
-export const VoiceCompanion = forwardRef<VoiceWatchHandle>(
-  function VoiceCompanion(_, ref) {
+export const VoiceCompanion = forwardRef<
+  VoiceWatchHandle,
+  { callActs?: boolean }
+>(
+  function VoiceCompanion({ callActs = false }, ref) {
     const core = useStore();
     const v = useVoiceSession();
     const voiceEnabled = useVoicePreferences((p) => p.voiceEnabled);
@@ -457,6 +488,7 @@ export const VoiceCompanion = forwardRef<VoiceWatchHandle>(
             </>
           )}
         </div>
+        {callActs && <CallActs />}
         <WatchCall />
         {attention && (
           <div className="voice-watch-aura" aria-hidden="true">

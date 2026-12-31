@@ -3,7 +3,7 @@ import { installFakeSpeech, sayToMomo } from "./helpers/fakeSpeech";
 
 test.beforeEach(async ({ page }) => {
   await installFakeSpeech(page);
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -131,7 +131,7 @@ test("landing and guided story link to the live side-by-side stage", async ({
     .click();
   await expect(page).toHaveURL(/#\/together$/);
   await expect(
-    page.getByRole("toolbar", { name: "Demo moments" }),
+    page.getByRole("region", { name: "Demo controls" }),
   ).toBeVisible();
   await page.goto("/#/guided");
   await expect(page.locator(".guided-devices .care-phone")).toBeVisible();

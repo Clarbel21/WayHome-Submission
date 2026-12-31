@@ -37,14 +37,14 @@ async function expectClearNavMargin(page: Page, label: string) {
 }
 
 async function resetDemo(page: Page) {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(phone(page)).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(phone(page)).toBeVisible();

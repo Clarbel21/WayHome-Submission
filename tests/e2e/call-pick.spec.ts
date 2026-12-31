@@ -7,7 +7,7 @@ const watch = (page: Page) => page.locator(".watch-area .watch").first();
 const phone = (page: Page) => page.locator(".care-phone").first();
 
 async function openFresh(page: Page) {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(phone(page)).toBeVisible();

@@ -9,7 +9,7 @@ async function holdAgain(page: Page) {
 }
 
 async function holdSos(page: Page) {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const watch = page.locator(".watch-area").first();
   const phone = page.locator(".care-phone").first();
   await watch.getByRole("button", { name: /SOS Hold for 3 seconds/ }).focus();
@@ -56,7 +56,7 @@ test("Not now keeps the normal SOS card and remembers the decision", async ({ pa
 
 test("three holds show a persistent countdown and +8 min reaches the demo police step", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const phone = page.locator(".care-phone").first();
   const watch = page.locator(".watch-area").first();
   await holdAgain(page);
@@ -77,7 +77,7 @@ test("three holds show a persistent countdown and +8 min reaches the demo police
 
 test("acknowledging stops the countdown and False alarm ends the SOS", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const phone = page.locator(".care-phone").first();
   const watch = page.locator(".watch-area").first();
   await holdAgain(page);

@@ -69,7 +69,7 @@ test("a caregiver tab receives the episode summary and the wearer answer", async
   context,
 }) => {
   const caregiver = await context.newPage();
-  await caregiver.goto("/#/together");
+  await caregiver.goto("/#/together?classic");
   const panel = page.getByRole("region", { name: "Disorientation support" });
   await panel.getByText("Presentation controls", { exact: true }).click();
   await panel

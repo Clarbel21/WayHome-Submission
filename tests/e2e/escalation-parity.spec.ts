@@ -32,7 +32,7 @@ async function expectSameStep(page: Page, step: number, watchWords: RegExp) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });

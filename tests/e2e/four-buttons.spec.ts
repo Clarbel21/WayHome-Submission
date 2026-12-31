@@ -160,7 +160,7 @@ test.beforeEach(async ({ page }) => {
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   await expect(home(page)).toBeVisible();
 });
 

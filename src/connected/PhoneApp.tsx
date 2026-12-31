@@ -30,6 +30,7 @@ import {
   parsePhoneLink,
   useConnection,
 } from "./session";
+import { connectEmbedded, embeddedCall, embeddedPhone } from "./embedded";
 import { PwaInstall } from "./pwa";
 import { PhoneMap } from "./PhoneMap";
 import {
@@ -77,7 +78,7 @@ const MessageIcon = ({ kind }: { kind: PhoneMessage["kind"] }) =>
 export function PhoneApp() {
   const connection = useConnection(),
     { snapshot, status } = connection;
-  const [joined, setJoined] = useState(false),
+  const [joined, setJoined] = useState(embeddedPhone),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [sound, setSound] = useState(false),
@@ -142,6 +143,7 @@ export function PhoneApp() {
   }
   useEffect(() => {
     if (!joined) return;
+    if (embeddedPhone) return connectEmbedded();
     try {
       const c = parsePhoneLink();
       if (!c) {
@@ -275,6 +277,10 @@ export function PhoneApp() {
   useEffect(() => {
     if (ended || !policeId) setPolice(null);
   }, [ended, policeId]);
+  // Side by side, the next scene is already on the bracelet: put the sheet away.
+  useEffect(() => {
+    if (embeddedPhone && snapshot?.slide.id !== "police") setPolice(null);
+  }, [snapshot?.slide.id]);
   useEffect(
     () => () => {
       vibratePhone(0);
@@ -290,6 +296,7 @@ export function PhoneApp() {
   }, [tab, snapshot?.revision]);
   async function action(value: "answer" | "decline" | "hangup") {
     if (!call) return;
+    if (embeddedPhone) return embeddedCall(value);
     setBusy(true);
     setError("");
     try {
@@ -323,7 +330,7 @@ export function PhoneApp() {
     .toString()
     .padStart(2, "0")}:${(elapsed % 60).toString().padStart(2, "0")}`;
   return (
-    <div className="phone-app cg-app">
+    <div className={`phone-app cg-app ${embeddedPhone ? "is-embedded" : ""}`}>
       <header className="cg-header">
         <a
           href="#/phone"

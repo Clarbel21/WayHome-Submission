@@ -259,6 +259,6 @@ for (const address of ["/", "/#/"]) {
       .getByRole("link", { name: "Interactive prototype", exact: true })
       .click();
     await expect(page).toHaveURL(/#\/together$/);
-    await expect(page.locator(".watch-area .watch").first()).toBeVisible();
+    await expect(page.locator(".momo-bracelet")).toBeVisible();
   });
 }

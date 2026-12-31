@@ -62,6 +62,8 @@ interface ScriptCue {
  * Reset ends the ringing.
  */
 export const RING_ANSWER_MS = 4000;
+/** The side-by-side demo has its own phone: the call waits for Answer there. */
+export const stagedCall = { waitForPhone: false };
 let ringAudio: AudioContext | null = null;
 let ringGain: GainNode | null = null;
 let answerTimer: ReturnType<typeof setTimeout> | undefined;
@@ -74,6 +76,7 @@ function startRinging() {
     answerTimer = undefined;
     if (
       useTheatre.getState().call === "ringing" &&
+      !stagedCall.waitForPhone &&
       useConnection.getState().credentials?.role !== "presenter"
     )
       useTheatre.setState({ call: "connected" });

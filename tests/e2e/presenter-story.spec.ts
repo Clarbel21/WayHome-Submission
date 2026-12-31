@@ -5,13 +5,13 @@ test("the presenter steps through the whole story across the watch and phone", a
 }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const watch = page.locator(".watch-area .watch").first();
   const phone = page.locator(".care-phone").first();
   const controls = page.getByRole("region", { name: "Presenter story" });
   const caption = page.locator(".presenter-caption");
   const next = controls.getByRole("button", { name: "Next", exact: true });
-  const start = page.getByRole("button", { name: "Safety story" });
+  const start = page.getByRole("button", { name: "Play the story" });
   const go = async (text: string) => {
     await next.click();
     await expect(caption).toHaveText(text);
@@ -123,10 +123,10 @@ test("exiting a story leaves a separately triggered SOS for caregiver review", a
   page,
 }) => {
   await page.clock.install();
-  await page.goto("/#/together");
+  await page.goto("/#/together?classic");
   const watch = page.locator(".watch-area .watch").first();
   const controls = page.getByRole("region", { name: "Presenter story" });
-  const start = page.getByRole("button", { name: "Safety story" });
+  const start = page.getByRole("button", { name: "Play the story" });
   await start.click();
   await watch.getByRole("button", { name: "SOS Hold for 3 seconds" }).focus();
   await page.keyboard.down("Space");
