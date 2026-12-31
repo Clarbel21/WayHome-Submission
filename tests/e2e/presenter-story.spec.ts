@@ -11,7 +11,7 @@ test("the presenter steps through the whole story across the watch and phone", a
   const controls = page.getByRole("region", { name: "Presenter story" });
   const caption = page.locator(".presenter-caption");
   const next = controls.getByRole("button", { name: "Next", exact: true });
-  const start = page.getByRole("button", { name: "Play the story" });
+  const start = page.getByRole("button", { name: "Safety story" });
   const go = async (text: string) => {
     await next.click();
     await expect(caption).toHaveText(text);
@@ -126,7 +126,7 @@ test("exiting a story leaves a separately triggered SOS for caregiver review", a
   await page.goto("/#/together");
   const watch = page.locator(".watch-area .watch").first();
   const controls = page.getByRole("region", { name: "Presenter story" });
-  const start = page.getByRole("button", { name: "Play the story" });
+  const start = page.getByRole("button", { name: "Safety story" });
   await start.click();
   await watch.getByRole("button", { name: "SOS Hold for 3 seconds" }).focus();
   await page.keyboard.down("Space");

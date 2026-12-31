@@ -19,6 +19,8 @@ import { navigable, useStore } from "../store";
 import { useLang, type Lang } from "../i18n";
 import { useZone } from "../zone/store";
 import { PresenterStory } from "./PresenterStory";
+import { MomoStoryControls } from "./MomoStory";
+import { useMomoStory } from "./momoStoryStore";
 import { usePresenterSession } from "./presenterSession";
 
 type Moment = {
@@ -40,7 +42,9 @@ export function DemoStage({ presenter = false }: { presenter?: boolean } = {}) {
   const [last, setLast] = useState<Moment | null>(null);
   const sos = s.mode === "EMERGENCY_SIMULATED";
   const zone = useZone();
-  const presenting = usePresenterSession((s) => presenter && s.view !== null);
+  const safetyStory = usePresenterSession((s) => presenter && s.view !== null);
+  const momoStory = useMomoStory((m) => presenter && m.index !== null);
+  const presenting = safetyStory || momoStory;
   const incidentOpen = sos || (!!s.incident && s.incident.stage !== "resolved");
   // Guidance moments begin from a clean scenario so leftover readings from earlier
   // moments (route deviation, removal, weak GPS, open family request...) can't block
@@ -218,7 +222,15 @@ export function DemoStage({ presenter = false }: { presenter?: boolean } = {}) {
         role="toolbar"
         aria-label="Demo moments"
       >
-        {presenter && <PresenterStory onStart={() => setLast(null)} />}
+        {presenter && !safetyStory && (
+          <MomoStoryControls
+            disabled={incidentOpen || s.queuedCheckIn !== null}
+            onStart={() => setLast(null)}
+          />
+        )}
+        {presenter && !momoStory && (
+          <PresenterStory onStart={() => setLast(null)} />
+        )}
         {!presenting && (
           <>
             <span className="demo-stage-label">

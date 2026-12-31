@@ -11,6 +11,8 @@ import {
   CheckInDemo,
   FamilyResponse,
 } from "./components/CheckInSupport";
+import { MomoBracelet, MomoStoryPhone } from "./components/MomoStory";
+import { useMomoStory } from "./components/momoStoryStore";
 import { RouteFocus } from "./components/RouteFocus";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
@@ -858,7 +860,8 @@ function Companion() {
   const s = useStore();
   const t = useT();
   const story = usePresenterSession((s) => s.view);
-  const presenting = story !== null;
+  const momoStory = useMomoStory((m) => m.index !== null);
+  const presenting = story !== null || momoStory;
   const [selectedDeviceView, setDeviceView] = useState<
     "together" | "watch" | "caregiver"
   >("together");
@@ -943,7 +946,7 @@ function Companion() {
                 <h2 id="caregiver-view-title">{t("littleCloser")}</h2>
                 <p>{s.settings.caregiver}'s phone interface</p>
               </div>
-              <CaregiverPhone />
+              {momoStory ? <MomoStoryPhone /> : <CaregiverPhone />}
             </section>
           )}
           {deviceView !== "caregiver" && (
@@ -958,7 +961,12 @@ function Companion() {
                 </h2>
                 <p>{s.settings.wearer}'s interface</p>
               </div>
-              <Wearable key={presenting ? "story" : "normal"} />
+              {momoStory ? (
+                <MomoBracelet />
+              ) : (
+                <Wearable key={presenting ? "story" : "normal"} />
+              )}
+              {!momoStory && (
               <button
                 type="button"
                 className="button explore-memories"
@@ -975,6 +983,7 @@ function Companion() {
                 <Leaf size={23} />
                 {t("exploreMemories")}
               </button>
+              )}
               {!safetyReady() && (
                 <p
                   id="memories-availability"
