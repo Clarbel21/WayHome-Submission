@@ -518,15 +518,19 @@ export function PhoneApp() {
                       <strong>
                         {!isOnline
                           ? "Last known location"
-                          : location.outside
-                            ? "Outside the home area"
+                          : location.from
+                            ? "On the way home"
+                            : location.outside
+                              ? "Outside the home area"
                             : "Inside the home area"}
                       </strong>
                       <p>
                         {!isOnline
                           ? "Waiting for the connection"
-                          : location.outside
-                            ? "A gentle check-in is in progress"
+                          : location.from
+                            ? `Momo is showing ${person.first} the way`
+                            : location.outside
+                              ? "A gentle check-in is in progress"
                             : "Momo is along for the walk"}
                       </p>
                     </div>

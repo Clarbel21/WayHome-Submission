@@ -1496,3 +1496,488 @@
 html:has(.cg-app.is-embedded) {
   scrollbar-width: none;
 }
+
+/* ---- Easier to read: larger type, darker ink, clearer cards ---- */
+.phone-app.cg-app {
+  --cg-ink: #1f3529;
+  --cg-soft: #4c5f50;
+  background: linear-gradient(#eef3e6, #f8f9f4 260px) no-repeat #f8f9f4;
+}
+.cg-app .cg-header {
+  height: 66px;
+  padding-block: 12px;
+}
+.cg-app .cg-header-avatar {
+  font-size: 15px;
+  color: #3c5644;
+}
+.cg-app .cg-connection {
+  font-size: 14px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-connection > i {
+  width: 8px;
+  height: 8px;
+}
+.cg-app .cg-connection > i[data-online="true"] {
+  background: #55a35f;
+}
+.cg-app .cg-connection-private {
+  font-size: 13px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-connection-private svg {
+  width: 14px;
+  height: 14px;
+}
+.cg-app .cg-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.9px;
+}
+.cg-app .cg-title-row {
+  padding: 10px 0 14px;
+}
+.cg-app.cg-app h1 {
+  margin-top: 2px;
+  font-size: 34px;
+  font-weight: 620;
+  color: var(--cg-ink);
+}
+.cg-app .cg-location {
+  border: 0;
+  box-shadow: 0 10px 30px #24402f1c;
+}
+/* The place card sits under the map, so the whole way home stays visible. */
+.cg-app .cg-map:not(.is-expanded) {
+  height: auto;
+}
+.cg-app .cg-map:not(.is-expanded) .cg-map-art {
+  height: 232px;
+}
+.cg-app .cg-map:not(.is-expanded) .cg-location-card {
+  position: static;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cg-app .cg-map-top > span {
+  padding: 8px 13px;
+  font-size: 14px;
+  color: #35513f;
+}
+.cg-app .cg-map-key {
+  display: none;
+}
+.cg-app .cg-map.is-expanded .cg-map-key {
+  display: flex;
+  font-size: 13px;
+}
+.cg-app .cg-map:not(.is-expanded) .cg-locate {
+  bottom: 90px;
+}
+.cg-app .cg-location-card {
+  min-height: 78px;
+  padding: 12px 14px;
+}
+.cg-app .cg-location-card > div {
+  gap: 3px;
+}
+.cg-app .cg-avatar {
+  background: #315b45;
+  border-color: #dfe9d6;
+  color: #fff;
+  font-size: 16px;
+}
+.cg-app .cg-location-card strong {
+  font-size: 19px;
+  color: var(--cg-ink);
+}
+.cg-app .cg-location-card > div > span {
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-distance {
+  align-self: center;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 550;
+  color: #35513f;
+}
+.cg-app .cg-status-card {
+  padding: 14px;
+  background: #e3efd9;
+  border-color: #cfe2c2;
+}
+.cg-app .cg-status-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #4f8155;
+  color: #fff;
+}
+.cg-app .cg-status-card strong {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #24462f;
+}
+.cg-app .cg-status-card p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #3f5c46;
+}
+.cg-app .cg-status-card.is-zone {
+  background: #fdefd3;
+  border-color: #f1d9a9;
+}
+.cg-app .is-zone .cg-status-icon {
+  background: #cf8a34;
+  color: #fff;
+}
+.cg-app .is-zone strong,
+.cg-app .is-zone p {
+  color: #6e4313;
+}
+.cg-app .cg-status-card.is-urgent {
+  background: #fce3dc;
+  border-color: #f0bfb2;
+}
+.cg-app .is-urgent .cg-status-icon {
+  background: #c2544a;
+  color: #fff;
+}
+.cg-app .is-urgent strong,
+.cg-app .is-urgent p {
+  color: #80302a;
+}
+.cg-app .cg-section-label {
+  margin: 18px 1px 8px;
+}
+.cg-app .cg-section-label h2 {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--cg-ink);
+}
+.cg-app .cg-section-label button {
+  font-size: 15px;
+}
+.cg-app .cg-quiet p {
+  font-size: 15px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-latest,
+.cg-app .cg-message {
+  border-color: #e2e8d9;
+  box-shadow: 0 4px 14px #24402f0d;
+}
+.cg-app .cg-latest strong {
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--cg-ink);
+}
+.cg-app .cg-latest > div > span {
+  font-size: 14px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-message-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #e1ecd8;
+  color: #3f6b48;
+}
+.cg-app .cg-kind-zone > .cg-message-icon,
+.cg-app .cg-kind-battery > .cg-message-icon,
+.cg-app .cg-kind-zone.cg-detail-icon,
+.cg-app .cg-kind-battery.cg-detail-icon {
+  background: #fbe5bd;
+  color: #8a5312;
+}
+.cg-app .cg-kind-sos > .cg-message-icon,
+.cg-app .cg-kind-sos.cg-detail-icon {
+  background: #f8d3ca;
+  color: #97372d;
+}
+.cg-app .cg-bottom-nav button {
+  min-width: 84px;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-bottom-nav button[aria-current="page"] {
+  background: #dcebd1;
+  color: #24462f;
+  font-weight: 650;
+}
+.cg-app .cg-unread {
+  width: 9px;
+  height: 9px;
+  background: #d8743c;
+}
+.cg-app .cg-call-strip strong,
+.cg-app .cg-call-history {
+  font-size: 16px;
+  color: #35513f;
+}
+.cg-app .cg-inbox .cg-title-row {
+  padding-bottom: 18px;
+}
+.cg-app .cg-list-date {
+  font-size: 15px;
+}
+.cg-app .cg-message {
+  padding: 16px 14px;
+}
+.cg-app .cg-message-heading {
+  margin-bottom: 5px;
+}
+.cg-app .cg-message-heading strong {
+  font-size: 14px;
+}
+.cg-app .cg-message time {
+  font-size: 13px;
+}
+.cg-app .cg-message h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--cg-ink);
+}
+.cg-app .cg-message p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cg-soft);
+}
+.cg-app .cg-pending {
+  font-size: 13px;
+}
+.cg-app .cg-empty h2 {
+  font-size: 23px;
+  color: var(--cg-ink);
+}
+.cg-app .cg-empty p {
+  font-size: 16px;
+}
+.cg-app .cg-setting-person strong {
+  font-size: 19px;
+  color: var(--cg-ink);
+}
+.cg-app .cg-setting-person > div > span,
+.cg-app .cg-settings > h2 {
+  font-size: 15px;
+}
+.cg-app .cg-setting-row > span:not(.cg-switch) {
+  font-size: 16px;
+  color: #35513f;
+}
+.cg-app .cg-setting-row small {
+  font-size: 13px;
+}
+.cg-app .cg-switch {
+  flex: none;
+}
+.cg-app .cg-switch[data-on="true"] {
+  background: #5d9660;
+}
+.cg-app .cg-name-field input {
+  font-size: 16px;
+}
+.cg-app .phone-install .cp-secondary {
+  font-size: 16px;
+}
+.cg-app .phone-install .cp-muted,
+.cg-app .cg-error {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cg-app .cg-primary {
+  min-height: 56px;
+  background: #35633f;
+  border-color: #35633f;
+  font-size: 17px;
+}
+.cg-app .cg-welcome > p:not(.cg-eyebrow) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cg-app .cg-welcome > p.cg-welcome-note {
+  font-size: 14px;
+}
+.cg-app .cg-notification {
+  padding: 13px;
+  border-color: #dbe4d0;
+}
+.cg-app .cg-toast-content > span,
+.cg-app .cg-toast-content small {
+  font-size: 12px;
+}
+.cg-app .cg-toast-content > span {
+  margin-bottom: 3px;
+}
+.cg-app .cg-toast-content strong {
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--cg-ink);
+}
+.cg-app .cg-toast-content p {
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-call-top > span {
+  font-size: 13px;
+  letter-spacing: 1.2px;
+}
+.cg-app .cg-call-avatar {
+  margin: 14px auto 14px;
+  background: linear-gradient(145deg, #4f8155, #2f5a42);
+  color: #fff;
+  font-size: 32px;
+}
+.cg-app .cg-call-name {
+  margin-bottom: 8px;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--cg-ink);
+}
+.cg-app .cg-call-dialog h2 {
+  color: var(--cg-ink);
+}
+.cg-app .cg-call-subtitle {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cg-soft);
+}
+.cg-app .cg-call-sos {
+  font-size: 14px;
+}
+.cg-app .cg-call-actions > button,
+.cg-app .cg-end-call {
+  font-size: 16px;
+  font-weight: 600;
+}
+.cg-app .cg-call-actions > button > span {
+  width: 68px;
+  height: 68px;
+  background: #cc4f4f;
+  color: #fff;
+}
+.cg-app .cg-call-actions > .cg-answer > span {
+  background: #3f8f50;
+}
+.cg-app .cg-end-call > svg {
+  background: #cc4f4f;
+}
+.cg-app .cg-sheet-heading h2 {
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--cg-ink);
+}
+.cg-app .cg-map-details strong {
+  font-size: 19px;
+  color: var(--cg-ink);
+}
+.cg-app .cg-map-details p {
+  margin-top: 3px;
+  font-size: 15px;
+}
+.cg-app .cg-message-dialog > time {
+  font-size: 14px;
+}
+.cg-app .cg-message-dialog > h2 {
+  font-weight: 620;
+  color: var(--cg-ink);
+}
+.cg-app .cg-message-dialog > p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--cg-soft);
+}
+.cg-app .cg-review-note {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cg-app .cg-police-alert h2 {
+  font-size: 20px;
+}
+.cg-app .cg-police-alert p {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.cg-app .cg-police-places > div {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--cg-soft);
+}
+.cg-app .cg-police-places strong {
+  font-size: 16px;
+  color: var(--cg-ink);
+}
+.cg-app .cg-police-question {
+  margin: 10px 2px 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cg-ink);
+}
+.cg-app .cg-secondary {
+  font-size: 17px;
+}
+.cg-app .cg-text-button {
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--cg-soft);
+}
+.cg-app .cg-police-calling strong {
+  font-size: 17px;
+}
+.cg-app .cg-police-calling p {
+  font-size: 15px;
+}
+.cg-app .cg-police-note {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--cg-soft);
+}
+/* The guided walk: the marker follows each street in turn. */
+.cg-app .cg-person-marker.is-walking {
+  animation: cg-walk 4s ease-in-out;
+}
+@keyframes cg-walk {
+  from {
+    transform: var(--from);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-app .cg-person-marker.is-walking {
+    animation: none;
+  }
+}
+@media (max-width: 360px) {
+  .cg-app .cg-location-card strong {
+    font-size: 17px;
+  }
+  .cg-app .cg-distance {
+    font-size: 13px;
+  }
+}
+.cg-app.is-embedded .cg-police-dialog {
+  inset: 46px 8px 8px;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  padding: 12px;
+}
+.cg-app.is-embedded .cg-police-dialog .cg-map.is-expanded {
+  height: 190px;
+  min-height: 0;
+}
+.cg-app.is-embedded .cg-police-dialog .cg-map-key {
+  display: none;
+}
+.cg-app .cg-welcome-map {
+  height: auto;
+  margin-bottom: 24px;
+  opacity: 1;
+}
+.cg-app .cg-avatar.cg-police-badge {
+  background: #2f5ea3;
+}

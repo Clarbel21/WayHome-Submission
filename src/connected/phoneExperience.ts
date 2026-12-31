@@ -111,7 +111,29 @@ export function phoneMessages(
     });
   return messages.sort((a, b) => b.at - a.at);
 }
-export function phoneLocation(snapshot: SessionSnapshot | null) {
+interface PhoneLocation {
+  x: number;
+  y: number;
+  place: string;
+  distance: string;
+  outside: boolean;
+  /** Side-by-side demo: where this part of the walk began. */
+  from?: { x: number; y: number };
+}
+/**
+ * The guided walk of the side-by-side demo. On the map she turns exactly as
+ * the bracelet's arrows say: straight on, left, left, and in at the gate.
+ */
+export const WALK_ROUTE = [
+  { id: "start", x: 315, y: 153, place: "Willow Road", distance: "" },
+  { id: "walk-garden", x: 104, y: 180, place: "Garden gate", distance: "150 m from home" },
+  { id: "walk-bakery", x: 92, y: 288, place: "The bakery", distance: "130 m from home" },
+  { id: "walk-gate", x: 142, y: 271, place: "Blue gate", distance: "Almost home" },
+];
+export function phoneLocation(snapshot: SessionSnapshot | null): PhoneLocation {
+  const leg = WALK_ROUTE.findIndex((stop) => stop.id === snapshot?.slide.id);
+  if (leg > 0)
+    return { ...WALK_ROUTE[leg], outside: false, from: WALK_ROUTE[leg - 1] };
   const messages = phoneMessages(snapshot);
   const outside = messages.some((m) => m.kind === "zone") || !!snapshot?.call;
   const home =

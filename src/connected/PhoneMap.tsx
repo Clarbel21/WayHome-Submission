@@ -1,8 +1,45 @@
 import { useId } from "react";
 import { Home, LocateFixed, Maximize2, ShieldCheck } from "lucide-react";
-import { phoneLocation, POLICE_STATION } from "./phoneExperience";
+import { phoneLocation, POLICE_STATION, WALK_ROUTE } from "./phoneExperience";
 import { usePhonePerson } from "./phoneProfile";
 import type { SessionSnapshot } from "./types";
+/** The way home, with the familiar places; the walked part is solid. */
+function WalkRoute({ at }: { at: { x: number; y: number } }) {
+  const now = WALK_ROUTE.findIndex((stop) => stop.x === at.x && stop.y === at.y);
+  const line = (stops: { x: number; y: number }[]) =>
+    `M${stops.map(({ x, y }) => `${x} ${y}`).join("L")}`;
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d={line([...WALK_ROUTE, { x: 168, y: 255 }])}
+        stroke="#fffef9"
+        strokeWidth="15"
+      />
+      <path
+        d={line([...WALK_ROUTE.slice(now), { x: 168, y: 255 }])}
+        stroke="#5d8a4f"
+        strokeWidth="4"
+        strokeDasharray="1 9"
+      />
+      <path
+        d={line(WALK_ROUTE.slice(0, now + 1))}
+        stroke="#5d8a4f"
+        strokeWidth="6"
+      />
+      {WALK_ROUTE.slice(1).map((stop) => (
+        <circle
+          key={stop.id}
+          cx={stop.x}
+          cy={stop.y}
+          r="7"
+          fill="#fffef8"
+          stroke="#5d8a4f"
+          strokeWidth="4"
+        />
+      ))}
+    </g>
+  );
+}
 export function PhoneMap({
   snapshot,
   expanded = false,
@@ -22,7 +59,7 @@ export function PhoneMap({
     <div className={`cg-map ${expanded ? "is-expanded" : ""}`}>
       <svg
         className="cg-map-art"
-        viewBox="0 0 420 400"
+        viewBox={police ? "0 30 420 260" : "0 0 420 400"}
         preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label={`Map showing ${person.first} near ${location.place}${police ? ` and ${POLICE_STATION.name}` : ""} and the home area`}
@@ -146,19 +183,23 @@ export function PhoneMap({
           strokeWidth="1.5"
           strokeDasharray="5 5"
         />
-        <path
-          d={`M168 255Q199 277 233 240T${location.x} ${location.y}`}
-          fill="none"
-          stroke="#70976a"
-          strokeWidth="3"
-          strokeDasharray="4 6"
-          opacity=".65"
-        />
+        {location.from ? (
+          <WalkRoute at={location} />
+        ) : (
+          <path
+            d={`M168 255Q199 277 233 240T${location.x} ${location.y}`}
+            fill="none"
+            stroke="#70976a"
+            strokeWidth="3"
+            strokeDasharray="4 6"
+            opacity=".65"
+          />
+        )}
         <g
           fill="#8c9583"
           fontFamily="Inter,system-ui,sans-serif"
-          fontSize="10"
-          letterSpacing="1.4"
+          fontSize="13"
+          letterSpacing="1.2"
         >
           <text x="64" y="89" textAnchor="middle">
             <tspan x="101">BOTANIC</tspan>
@@ -170,7 +211,7 @@ export function PhoneMap({
             x="299"
             y="357"
             textAnchor="middle"
-            fontSize="9"
+            fontSize="12"
             letterSpacing="2"
           >
             TANGLIN
@@ -179,7 +220,7 @@ export function PhoneMap({
         <g
           fill="#9b9c8c"
           fontFamily="Inter,system-ui,sans-serif"
-          fontSize="8.5"
+          fontSize="12"
         >
           <text x="254" y="196" transform="rotate(9 254 196)">
             Willow Road
@@ -218,11 +259,11 @@ export function PhoneMap({
                 fill="#fffef8"
               />
               <text
-                y="34"
+                y="38"
                 textAnchor="middle"
                 fill="#2f5ea3"
                 fontFamily="Inter,system-ui,sans-serif"
-                fontSize="10"
+                fontSize="15"
                 fontWeight="650"
               >
                 Police
@@ -231,8 +272,16 @@ export function PhoneMap({
           </g>
         )}
         <g
-          transform={`translate(${location.x} ${location.y})`}
-          className="cg-person-marker"
+          key={location.from ? location.place : "still"}
+          style={
+            {
+              transform: `translate(${location.x}px, ${location.y}px)`,
+              ...(location.from && {
+                "--from": `translate(${location.from.x}px, ${location.from.y}px)`,
+              }),
+            } as React.CSSProperties
+          }
+          className={`cg-person-marker ${location.from ? "is-walking" : ""}`}
           filter={`url(#${id}-shadow)`}
         >
           <circle r="29" fill="#325d48" opacity=".1" />
@@ -243,7 +292,7 @@ export function PhoneMap({
             textAnchor="middle"
             fill="#fffef8"
             fontFamily="Inter,system-ui,sans-serif"
-            fontSize="12"
+            fontSize="15"
             fontWeight="650"
           >
             {person.initials}

@@ -13,19 +13,35 @@ test("the side-by-side demo runs the real phone app and the current bracelet", a
   await expect(step).toHaveCount(0);
   await next.click();
   await expect(phone.getByText("Mum left the home area").first()).toBeVisible();
+  // Momo offers to guide her; yes starts the walk home.
+  const arrow = page.getByTestId("watch-direction-arrow");
+  await expect(
+    bracelet.getByText("Would you like help getting home?", { exact: true }),
+  ).toBeVisible();
+  await chip("Yes, please").click();
+  await expect(arrow).toHaveAttribute("data-turn", "straight");
+  await expect(phone.getByText("On the way home")).toBeVisible();
+  await expect(step).toContainText("2/5");
+  // Not now: the walk is skipped.
+  await chip("Walks out of safe zone").click();
+  await chip("Not now").click();
+  await expect(chip("Yes, please")).toBeHidden();
   await next.click();
+  await expect(step).toContainText("Calls family");
   await phone.getByRole("button", { name: "Answer" }).click();
   await expect(phone.getByText("CONNECTED", { exact: true })).toBeVisible();
   await expect(
     bracelet.locator(".voice-watch-call.is-connected"),
   ).toBeVisible();
+  await bracelet.getByRole("button", { name: "End call" }).click();
+  await expect(phone.getByText("Call ended.")).toBeVisible();
+  await expect(bracelet.locator(".voice-watch-call")).toHaveCount(0);
 
   // Next plays the whole walk before the following situation.
-  const arrow = page.getByTestId("watch-direction-arrow");
   await next.click();
   await expect(phone.getByText("CONNECTED", { exact: true })).toBeHidden();
   await expect(arrow).toHaveAttribute("data-turn", "straight");
-  await expect(phone.getByText("Outside the home area")).toBeVisible();
+  await expect(phone.getByText("On the way home")).toBeVisible();
   await next.click();
   await expect(arrow).toHaveAttribute("data-turn", "left");
   await next.click();

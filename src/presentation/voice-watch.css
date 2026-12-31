@@ -358,3 +358,40 @@ html .story-page .story-device > .story-side-sos {
 .reduce-motion .voice-watch-call-icon {
   animation: none !important;
 }
+/* Side-by-side demo: the view moves the way she walks, then settles. */
+.voice-watch-photo[data-walk] {
+  --turn-x: 0;
+  clip-path: inset(17px round 35px);
+}
+.voice-watch-photo[data-walk="left"] {
+  --turn-x: 1;
+}
+.voice-watch-photo[data-walk="right"] {
+  --turn-x: -1;
+}
+.voice-watch-photo[data-walk] img {
+  animation: voice-walk 4s ease-in-out both;
+}
+@keyframes voice-walk {
+  0% {
+    transform: scale(1.02);
+  }
+  15% {
+    transform: translateY(-3px) scale(1.06);
+  }
+  30% {
+    transform: translate(calc(var(--turn-x) * 5px), 2px) scale(1.12);
+  }
+  45% {
+    transform: translate(calc(var(--turn-x) * 14px), -3px) scale(1.18);
+  }
+  60% {
+    transform: translate(calc(var(--turn-x) * 24px), 2px) scale(1.24);
+  }
+  80% {
+    transform: translate(calc(var(--turn-x) * 32px), -2px) scale(1.3);
+  }
+  100% {
+    transform: translate(calc(var(--turn-x) * 36px), 0) scale(1.34);
+  }
+}

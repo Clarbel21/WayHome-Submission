@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Phone, PhoneOff } from "lucide-react";
 import type { EmbeddedMessage } from "../connected/embedded";
 import "../presentation/presentation.css";
-import { disposeTheatreAudio } from "../presentation/theatre";
+import { disposeTheatreAudio, useTheatre } from "../presentation/theatre";
 import { VoiceCompanion } from "../presentation/VoiceCompanion";
 import { useStore } from "../store";
 import { ResolveSOSButton } from "./ResolveSOSButton";
@@ -179,6 +179,42 @@ function HeartPage() {
   );
 }
 
+/** What she can press on Momo's page: answer Momo, or end the call. */
+function MomoActions() {
+  const asking = useMomoStory((s) => s.asking);
+  const call = useTheatre((t) => t.call);
+  const sos = useStore((s) => incidentOpen(s));
+  if (sos) return null;
+  if (asking)
+    return (
+      <div className="mb-actions mb-ask">
+        <p>Would you like help getting home?</p>
+        <button type="button" className="is-yes" onClick={nextMomoScene}>
+          Yes, please
+        </button>
+        <button
+          type="button"
+          onClick={() => useMomoStory.setState({ asking: false })}
+        >
+          Not now
+        </button>
+      </div>
+    );
+  if (call === "ringing" || call === "connected")
+    return (
+      <div className="mb-actions">
+        <button
+          type="button"
+          className="is-end"
+          onClick={() => phoneCall("hangup")}
+        >
+          <PhoneOff size={20} aria-hidden="true" /> End call
+        </button>
+      </div>
+    );
+  return null;
+}
+
 const pages = ["tag", "momo", "heart"] as const;
 const pageNames = { tag: "ID tag", momo: "Momo", heart: "Heartbeat" };
 
@@ -278,7 +314,8 @@ export function MomoBracelet() {
                 <IdTagPage />
               </div>
               <div className="mb-page" inert={page !== "momo"}>
-                <VoiceCompanion callActs />
+                <VoiceCompanion bracelet />
+                <MomoActions />
                 <span
                   className={`mb-status ${low ? "is-low" : ""}`}
                   aria-label={`Connected, battery ${battery}%`}
@@ -318,6 +355,9 @@ export function MomoBracelet() {
   );
 }
 
+/** Narrower than a large phone, so everything on it is drawn bigger. */
+const PHONE_WIDTH = 364;
+
 /** Sam's phone: the real caregiver app, fed by this page instead of a pairing. */
 export function MomoStoryPhone() {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -327,7 +367,7 @@ export function MomoStoryPhone() {
     const element = screen.current;
     if (!element) return;
     const fit = () => {
-      const scale = element.clientWidth / 390;
+      const scale = element.clientWidth / PHONE_WIDTH;
       setSize({ scale, height: element.clientHeight / scale });
     };
     const observer = new ResizeObserver(fit);
@@ -375,6 +415,7 @@ export function MomoStoryPhone() {
           title="Sam’s phone app"
           src={`${import.meta.env.BASE_URL}#/phone?demo`}
           style={{
+            width: PHONE_WIDTH,
             height: size.height,
             transform: `scale(${size.scale})`,
           }}

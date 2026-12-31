@@ -29,6 +29,19 @@ interface Situation {
   steps: Step[];
 }
 
+/** The walk: straight past the garden, left at the bakery, left at the gate. */
+const walkHome: Step[] = [
+  { id: "walk-garden", title: "Past the garden.", cue: "garden" },
+  { id: "walk-bakery", title: "Left at the bakery.", cue: "bakery" },
+  { id: "walk-gate", title: "Walk to the blue gate.", cue: "gate" },
+  {
+    id: "home",
+    title: "Back at home.",
+    cue: "home",
+    change: { notify: ["Mum is home", "She followed the familiar places"] },
+  },
+];
+
 /** Separate situations, playable in any order. Next plays them top to bottom. */
 export const momoScenes: Situation[] = [
   {
@@ -40,7 +53,7 @@ export const momoScenes: Situation[] = [
         title: "Leaving the Zone.",
         cue: "notice",
         change: {
-          line: stageLines.boundary,
+          line: stageLines.dinner,
           caption: "Outside the safe zone",
           notify: [
             "Mum left the home area",
@@ -49,6 +62,7 @@ export const momoScenes: Situation[] = [
           ],
         },
       },
+      ...walkHome,
     ],
   },
   {
@@ -70,17 +84,7 @@ export const momoScenes: Situation[] = [
     id: "walk-home",
     label: "Walks back home",
     outside: true,
-    steps: [
-      { id: "garden", title: "Past the garden.", cue: "garden" },
-      { id: "bakery", title: "Left at the bakery.", cue: "bakery" },
-      { id: "gate", title: "Walk to the blue gate.", cue: "gate" },
-      {
-        id: "home",
-        title: "Back at home.",
-        cue: "home",
-        change: { notify: ["Mum is home", "She followed the familiar places"] },
-      },
-    ],
+    steps: walkHome,
   },
   {
     id: "talk",
@@ -144,6 +148,8 @@ interface MomoStory {
   call: SharedCall | null;
   /** "Call family" was pressed on the heartbeat page. */
   familyCall: boolean;
+  /** Momo is asking whether she wants to be guided home. */
+  asking: boolean;
   page: BraceletPage;
   error: string;
 }
@@ -156,6 +162,7 @@ export const useMomoStory = create<MomoStory>(() => ({
   activity: [],
   call: null,
   familyCall: false,
+  asking: false,
   page: "momo",
   error: "",
 }));
@@ -212,6 +219,7 @@ export function showMomoScene(index: number, step = 0) {
       activity,
       call: shown.cue === "call" ? ring() : null,
       familyCall: false,
+      asking: shown.id === "zone-out",
       page: "momo",
       error: "",
     };
@@ -220,8 +228,10 @@ export function showMomoScene(index: number, step = 0) {
 
 /** Next: the rest of this situation, then the following one. */
 export function nextMomoScene() {
-  const { index, step } = useMomoStory.getState();
-  if (step < situation(index).steps.length - 1) showMomoScene(index, step + 1);
+  const { index, step, asking } = useMomoStory.getState();
+  const declined = situation(index).steps[step].id === "zone-out" && !asking;
+  if (!declined && step < situation(index).steps.length - 1)
+    showMomoScene(index, step + 1);
   else showMomoScene(index + 1);
 }
 export function previousMomoScene() {
@@ -260,7 +270,12 @@ export function stopMomoStory() {
   stopTheatre();
   stagedCall.waitForPhone = false;
   useCaregiverPopups.getState().clear();
-  useMomoStory.setState({ call: null, familyCall: false, page: "momo" });
+  useMomoStory.setState({
+    call: null,
+    familyCall: false,
+    asking: false,
+    page: "momo",
+  });
 }
 
 /** What the presentation would send to the paired phone at this moment. */

@@ -930,7 +930,15 @@ function Companion() {
               disabled={presenting}
               onClick={() => setDeviceView("watch")}
             >
-              <Watch size={15} /> {t("viewWatch")}
+              {latest ? (
+                <>
+                  <Leaf size={15} /> Momo
+                </>
+              ) : (
+                <>
+                  <Watch size={15} /> {t("viewWatch")}
+                </>
+              )}
             </button>
             <button
               type="button"

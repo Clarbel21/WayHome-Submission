@@ -446,3 +446,109 @@ html .momo-bracelet > .momo-side-button {
   top: 2.5px;
   height: 6px;
 }
+/* Her answers to Momo and End call: big targets at the bottom of the screen. */
+.mb-actions {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 20px;
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-family: "Bracelet Montserrat", Montserrat, sans-serif;
+}
+.mb-actions p {
+  flex: 1 0 100%;
+  margin: 0;
+  color: #fffefa;
+  font-size: 19px;
+  line-height: 1.25;
+  text-align: center;
+}
+/* Momo's face stays visible between the question and the answers. */
+.mb-ask {
+  top: 46px;
+  align-content: space-between;
+  pointer-events: none;
+}
+.mb-ask p {
+  padding: 11px 14px;
+  border-radius: 24px;
+  background: #0f231bd9;
+}
+.mb-ask button {
+  pointer-events: auto;
+  box-shadow: 0 6px 18px #04100b66;
+}
+.mb-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 24px;
+  background: #2f4a3b;
+  color: #eef2e2;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.mb-actions .is-yes {
+  flex: 1;
+  background: #6fbf73;
+  color: #0f231b;
+}
+.mb-actions .is-end {
+  min-width: 180px;
+  min-height: 54px;
+  border-radius: 27px;
+  background: #cc4f4f;
+  color: #fff;
+  font-size: 19px;
+  box-shadow: 0 6px 18px #04100b66;
+}
+/* Bigger, clearer demo buttons: there are only six of them. */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .shared-experience:not(.large-text) .companion-main:has(.momo-controls) {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .shared-experience:not(.large-text)
+    .companion-main:has(.momo-controls)
+    > .stage-toolbar {
+    align-items: stretch;
+    width: 100%;
+  }
+  .stage-toolbar .momo-controls {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .shared-experience:not(.large-text)
+    .stage-toolbar
+    .momo-controls.demo-stage-chips {
+    gap: 8px;
+    padding: 14px;
+    background: #fffefb;
+    box-shadow: 0 10px 30px #24402f12;
+  }
+  .shared-experience:not(.large-text)
+    .stage-toolbar
+    .momo-controls
+    button.demo-chip {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  .momo-controls ol {
+    gap: 7px;
+  }
+  .momo-controls .momo-step {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+}

@@ -162,9 +162,9 @@ function DirectionPop() {
 /** One screen, no touch targets or visible words. The side button owns input. */
 export const VoiceCompanion = forwardRef<
   VoiceWatchHandle,
-  { callActs?: boolean }
+  { bracelet?: boolean }
 >(
-  function VoiceCompanion({ callActs = false }, ref) {
+  function VoiceCompanion({ bracelet = false }, ref) {
     const core = useStore();
     const v = useVoiceSession();
     const voiceEnabled = useVoicePreferences((p) => p.voiceEnabled);
@@ -480,6 +480,11 @@ export const VoiceCompanion = forwardRef<
         </div>
         <div
           className={`voice-watch-photo ${showingLandmarkPhoto(v) ? "is-present" : ""}`}
+          data-walk={
+            bracelet && v.photoReady
+              ? PHOTO_TURN[currentLandmark()?.id ?? ""]
+              : undefined
+          }
         >
           {(v.phase === "landmark" || v.phase === "direction") && (
             <>
@@ -488,7 +493,7 @@ export const VoiceCompanion = forwardRef<
             </>
           )}
         </div>
-        {callActs && <CallActs />}
+        {bracelet && <CallActs />}
         <WatchCall />
         {attention && (
           <div className="voice-watch-aura" aria-hidden="true">
