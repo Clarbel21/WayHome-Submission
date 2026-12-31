@@ -884,11 +884,7 @@ function Companion() {
         <Brand />
         <div className="stage-header-actions">
           <LangSwitch />
-          {latest ? (
-            <Link to="/together?classic" className="text-button">
-              Earlier version
-            </Link>
-          ) : (
+          {!latest && (
             <Link to="/demo" className="text-button">
               {t("demoControls")} <ArrowRight size={16} />
             </Link>
@@ -896,10 +892,16 @@ function Companion() {
           <Link className="text-button" to="/" onClick={s.closeDemo}>
             {t("exitDemo")}
           </Link>
-          <Link className="button light" to="/caregiver">
-            <LayoutDashboard size={17} />
-            {t("caregiverMode")}
-          </Link>
+          {latest ? (
+            <Link className="button light" to="/overview" onClick={s.closeDemo}>
+              <Home size={17} /> {t("backToHomepage")}
+            </Link>
+          ) : (
+            <Link className="button light" to="/caregiver">
+              <LayoutDashboard size={17} />
+              {t("caregiverMode")}
+            </Link>
+          )}
         </div>
       </header>
       <main

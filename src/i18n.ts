@@ -293,6 +293,7 @@ const en: Dict = {
   demoControls: "Explore demo controls",
   exitDemo: "Exit demonstration",
   caregiverMode: "Caregiver Mode",
+  backToHomepage: "Back to homepage",
   familiarFriend: "A familiar friend.",
   littleCloser: "A little closer.",
   sosAckRecorded:
@@ -566,6 +567,7 @@ const id: Dict = {
   demoControls: "Kontrol demo",
   exitDemo: "Keluar dari demo",
   caregiverMode: "Mode Pendamping",
+  backToHomepage: "Kembali ke beranda",
   familiarFriend: "Teman yang akrab.",
   littleCloser: "Sedikit lebih dekat.",
   sosAckRecorded:
