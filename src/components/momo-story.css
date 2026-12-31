@@ -426,3 +426,23 @@ html .momo-bracelet > .momo-side-button {
     justify-content: center;
   }
 }
+.momo-controls .demo-chip small {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.mb-status.is-low {
+  background: #b23a44;
+  color: #fff;
+  font-size: 20px;
+  gap: 9px;
+  padding: 6px 14px;
+}
+.mb-status.is-low b {
+  width: 26px;
+  height: 14px;
+}
+.mb-status.is-low b::after {
+  top: 2.5px;
+  height: 6px;
+}

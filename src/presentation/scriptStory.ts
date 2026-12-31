@@ -41,7 +41,7 @@ export type ScriptCueId =
   | "arrive"
   | "home";
 
-interface ScriptCue {
+export interface ScriptCue {
   phase: VoicePhase;
   line: string;
   /** Watch buzz: the three soft beeps. */
@@ -218,8 +218,11 @@ export const scriptCues: Record<ScriptCueId, ScriptCue> = {
 };
 
 /** Show one cue on the watch (face, photo, Momo's line) and the son's phone. */
-export function playScriptCue(id: ScriptCueId) {
-  const cue = scriptCues[id];
+export function playScriptCue(
+  id: ScriptCueId,
+  change: Partial<ScriptCue> = {},
+) {
+  const cue = { ...scriptCues[id], ...change };
   useVoicePreferences.setState({ inputMode: "theatre", voiceEnabled: true });
   const landmark = cue.photo
     ? useStore.getState().landmarks.find((l) => l.id === cue.photo)

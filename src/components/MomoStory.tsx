@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
 import type { EmbeddedMessage } from "../connected/embedded";
 import "../presentation/presentation.css";
 import { disposeTheatreAudio } from "../presentation/theatre";
@@ -8,35 +8,41 @@ import { useStore } from "../store";
 import { ResolveSOSButton } from "./ResolveSOSButton";
 import { SOSButton } from "./SOSButton";
 import {
+  CALM,
+  LOW_BATTERY,
   callFamily,
   incidentOpen,
   momoScenes,
   momoSnapshot,
+  nextMomoScene,
   phoneCall,
+  previousMomoScene,
   showMomoScene,
   stopMomoStory,
   useMomoStory,
 } from "./momoStoryStore";
 import "./momo-story.css";
 
-/** Demo controls: the scene list with Back and Next. */
+/** Demo controls: one button per situation, with Back and Next. */
 export function MomoStoryControls() {
-  const { index, error } = useMomoStory();
+  const { index, step, error } = useMomoStory();
   const sos = useStore((s) => incidentOpen(s));
   useEffect(() => {
-    showMomoScene(0);
+    showMomoScene(CALM);
     return () => {
       stopMomoStory();
       disposeTheatreAudio();
     };
   }, []);
-  const last = index === momoScenes.length - 1;
+  const last =
+    index === momoScenes.length - 1 &&
+    step === momoScenes[index].steps.length - 1;
   return (
     <section
       className="momo-controls demo-stage-chips"
       aria-label="Demo controls"
     >
-      <span className="demo-stage-label">Momo’s story</span>
+      <span className="demo-stage-label">Try a moment</span>
       <ol>
         {momoScenes.map((scene, i) => (
           <li key={scene.id}>
@@ -48,9 +54,14 @@ export function MomoStoryControls() {
               onClick={() => showMomoScene(i)}
             >
               <span className="momo-step" aria-hidden="true">
-                {i < index ? <Check size={12} /> : i + 1}
+                {i + 1}
               </span>
               {scene.label}
+              {i === index && scene.steps.length > 1 && (
+                <small>
+                  {step + 1}/{scene.steps.length}
+                </small>
+              )}
             </button>
           </li>
         ))}
@@ -64,15 +75,15 @@ export function MomoStoryControls() {
             type="button"
             className="demo-chip"
             aria-label="Previous scene"
-            disabled={index === 0}
-            onClick={() => showMomoScene(index - 1)}
+            disabled={index === CALM}
+            onClick={previousMomoScene}
           >
             <ArrowLeft size={15} aria-hidden="true" />
           </button>
           <button
             type="button"
             className="demo-chip presenter-start"
-            onClick={() => showMomoScene(last ? 0 : index + 1)}
+            onClick={() => (last ? showMomoScene(CALM) : nextMomoScene())}
           >
             {last ? "Start again" : "Next"}
             <ArrowRight size={15} aria-hidden="true" />
@@ -177,7 +188,9 @@ const pageNames = { tag: "ID tag", momo: "Momo", heart: "Heartbeat" };
  */
 export function MomoBracelet() {
   const { index, page } = useMomoStory();
-  const battery = useStore((s) => s.battery);
+  const low = momoScenes[index]?.id === "battery";
+  const reading = useStore((s) => s.battery);
+  const battery = low ? LOW_BATTERY : reading;
   const screen = useRef<HTMLDivElement>(null);
   const press = useRef<{ x: number; timer: number } | null>(null);
   const [scale, setScale] = useState(1);
@@ -197,7 +210,7 @@ export function MomoBracelet() {
     pages[to] && useMomoStory.setState({ page: pages[to] });
   const next = () => {
     if (page !== "momo") go(1);
-    else if (index < momoScenes.length - 1) showMomoScene(index + 1);
+    else nextMomoScene();
   };
   const cancel = () => {
     window.clearTimeout(press.current?.timer);
@@ -267,11 +280,13 @@ export function MomoBracelet() {
               <div className="mb-page" inert={page !== "momo"}>
                 <VoiceCompanion callActs />
                 <span
-                  className="mb-status"
+                  className={`mb-status ${low ? "is-low" : ""}`}
                   aria-label={`Connected, battery ${battery}%`}
                 >
                   <i />
-                  <b style={{ "--level": battery / 100 } as React.CSSProperties} />
+                  <b
+                    style={{ "--level": battery / 100 } as React.CSSProperties}
+                  />
                   {battery}%
                 </span>
               </div>

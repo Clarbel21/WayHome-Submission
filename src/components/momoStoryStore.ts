@@ -2,39 +2,142 @@ import { create } from "zustand";
 import { useStore } from "../store";
 import { useCaregiverPopups } from "../services/caregiverPopup";
 import { prepareStoryPlaces } from "../presentation/voiceModel";
-import { buildPresentation } from "../presentation/presentationFlow";
 import {
   playScriptCue,
   stagedCall,
+  type ScriptCue,
   type ScriptCueId,
 } from "../presentation/scriptStory";
+import { stageLines } from "../presentation/voiceScript";
 import { stopTheatre, useTheatre } from "../presentation/theatre";
 import type { SessionSnapshot, SharedCall } from "../connected/types";
 
-/** The stage story as clickable scenes for the side-by-side demo. */
-const labels: [ScriptCueId, string][] = [
-  ["walk", "The usual walk"],
-  ["notice", "Momo notices"],
-  ["offer", "Momo offers help"],
-  ["garden", "Home: garden"],
-  ["bakery", "Home: bakery"],
-  ["gate", "Home: blue gate"],
-  ["call", "Calls her son"],
-  ["police", "Police help"],
-  ["arrive", "Help arrives"],
-  ["home", "Back at home"],
+interface Step {
+  /** Tells the phone app where she is; "home" is the end of the walk. */
+  id: string;
+  /** The phone app recognises each moment by this title. */
+  title: string;
+  /** The stage cue shown on the bracelet, with any changes for this demo. */
+  cue: ScriptCueId;
+  change?: Partial<ScriptCue>;
+}
+interface Situation {
+  id: string;
+  label: string;
+  /** She was already out of the home area before this moment began. */
+  outside?: boolean;
+  steps: Step[];
+}
+
+/** Separate situations, playable in any order. Next plays them top to bottom. */
+export const momoScenes: Situation[] = [
+  {
+    id: "zone-out",
+    label: "Walks out of safe zone",
+    steps: [
+      {
+        id: "zone-out",
+        title: "Leaving the Zone.",
+        cue: "notice",
+        change: {
+          line: stageLines.boundary,
+          caption: "Outside the safe zone",
+          notify: [
+            "Mum left the home area",
+            "Near Willow Road · simulated",
+            true,
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: "family-call",
+    label: "Calls family",
+    outside: true,
+    steps: [
+      {
+        id: "family-call",
+        title: "She calls her son.",
+        cue: "call",
+        change: {
+          notify: ["Mum is calling", "Near Willow Road · simulated", true],
+        },
+      },
+    ],
+  },
+  {
+    id: "walk-home",
+    label: "Walks back home",
+    outside: true,
+    steps: [
+      { id: "garden", title: "Past the garden.", cue: "garden" },
+      { id: "bakery", title: "Left at the bakery.", cue: "bakery" },
+      { id: "gate", title: "Walk to the blue gate.", cue: "gate" },
+      {
+        id: "home",
+        title: "Back at home.",
+        cue: "home",
+        change: { notify: ["Mum is home", "She followed the familiar places"] },
+      },
+    ],
+  },
+  {
+    id: "talk",
+    label: "Talks to Momo",
+    steps: [
+      {
+        id: "talk",
+        title: "A little company.",
+        cue: "walk",
+        change: {
+          phase: "chat",
+          line: stageLines.hello,
+          caption: "Talking to Momo",
+        },
+      },
+    ],
+  },
+  {
+    id: "battery",
+    label: "Low battery",
+    steps: [
+      {
+        id: "battery",
+        title: "Low battery.",
+        cue: "walk",
+        change: {
+          caption: "Low battery",
+          notify: ["Bracelet battery is low", "12% left · simulated reading"],
+        },
+      },
+    ],
+  },
+  {
+    id: "police",
+    label: "Calls police",
+    outside: true,
+    steps: [
+      { id: "police", title: "Her son calls the police.", cue: "police" },
+    ],
+  },
 ];
-const slides = buildPresentation();
-export const momoScenes = labels.map(([id, label]) => ({
-  id,
-  label,
-  // The phone app recognises each scene by its presentation title.
-  title: slides.find((slide) => slide.id === id)!.title.join(" "),
-}));
+/** Before the first button: an ordinary walk, with nothing to report. */
+export const CALM = -1;
+const calm: Situation = {
+  id: "calm",
+  label: "",
+  steps: [{ id: "walk", title: "The usual walk.", cue: "walk" }],
+};
+const situation = (index: number) =>
+  index === CALM ? calm : momoScenes[index];
+/** The simulated reading while the low battery situation is showing. */
+export const LOW_BATTERY = 12;
 
 type BraceletPage = "tag" | "momo" | "heart";
 interface MomoStory {
   index: number;
+  step: number;
   run: string;
   revision: number;
   activity: SessionSnapshot["activity"];
@@ -46,7 +149,8 @@ interface MomoStory {
 }
 const newRun = () => `demo-${crypto.randomUUID()}`;
 export const useMomoStory = create<MomoStory>(() => ({
-  index: 0,
+  index: CALM,
+  step: 0,
   run: newRun(),
   revision: 0,
   activity: [],
@@ -67,46 +171,63 @@ const ring = (): SharedCall => ({
   answeredAt: null,
 });
 
-export function showMomoScene(index: number) {
-  const scene = momoScenes[index];
-  if (!scene || incidentOpen()) return;
+export function showMomoScene(index: number, step = 0) {
+  const scene = situation(index);
+  const shown = scene?.steps[step];
+  if (!shown || incidentOpen()) return;
   prepareStoryPlaces();
   stagedCall.waitForPhone = true;
-  if (!playScriptCue(scene.id)) {
+  if (!playScriptCue(shown.cue, shown.change)) {
     useMomoStory.setState({ error: useTheatre.getState().error });
     return;
   }
   // These belong to the older phone view; the phone app has its own messages.
   useCaregiverPopups.getState().clear();
   useMomoStory.setState((state) => {
-    const back = index <= state.index;
-    const run = back ? newRun() : state.run;
-    const known = new Map(
-      back ? [] : state.activity.map((entry) => [entry.id, entry]),
-    );
     const now = Date.now();
-    const activity = momoScenes
-      .slice(0, index + 1)
-      .map(
-        (item, i) =>
-          known.get(item.id) ?? {
-            id: item.id,
-            text: `Presentation: ${item.title}`,
-            at: now - (index - i) * 1000,
-          },
-      )
-      .reverse();
+    const entry = ({ id, title }: Step, at = now) => ({
+      id,
+      text: `Presentation: ${title}`,
+      at,
+    });
+    // Each situation starts with a clean phone, so any button works at any time.
+    const continues = index === state.index && step === state.step + 1;
+    const activity = continues
+      ? [entry(shown), ...state.activity]
+      : [
+          ...scene.steps
+            .slice(0, step + 1)
+            .map((item, i) => entry(item, now - (step - i) * 1000))
+            .reverse(),
+          // Old enough to be history: the phone does not announce it again.
+          ...(scene.outside
+            ? [entry(momoScenes[0].steps[0], now - 5 * 60_000)]
+            : []),
+        ];
     return {
       index,
-      run,
+      step,
+      run: continues ? state.run : newRun(),
       revision: state.revision + 1,
       activity,
-      call: scene.id === "call" ? ring() : null,
+      call: shown.cue === "call" ? ring() : null,
       familyCall: false,
       page: "momo",
       error: "",
     };
   });
+}
+
+/** Next: the rest of this situation, then the following one. */
+export function nextMomoScene() {
+  const { index, step } = useMomoStory.getState();
+  if (step < situation(index).steps.length - 1) showMomoScene(index, step + 1);
+  else showMomoScene(index + 1);
+}
+export function previousMomoScene() {
+  const { index, step } = useMomoStory.getState();
+  if (step) showMomoScene(index, step - 1);
+  else showMomoScene(index - 1);
 }
 
 /** Call family on the heartbeat page: the same simulated call to Sam. */
@@ -122,12 +243,17 @@ export function phoneCall(action: "answer" | "decline" | "hangup") {
   useMomoStory.setState({
     call: {
       ...call,
-      status: answered ? "answered" : action === "decline" ? "declined" : "ended",
+      status: answered
+        ? "answered"
+        : action === "decline"
+          ? "declined"
+          : "ended",
       answeredAt: answered ? Date.now() : call.answeredAt,
     },
     familyCall: familyCall && answered,
   });
-  if (!familyCall) useTheatre.setState({ call: answered ? "connected" : "none" });
+  if (!familyCall)
+    useTheatre.setState({ call: answered ? "connected" : "none" });
 }
 
 export function stopMomoStory() {
@@ -141,7 +267,7 @@ export function stopMomoStory() {
 export function momoSnapshot(): SessionSnapshot {
   const state = useMomoStory.getState(),
     { incident } = useStore.getState(),
-    scene = momoScenes[state.index];
+    shown = situation(state.index).steps[state.step];
   return {
     id: state.run,
     revision: state.revision,
@@ -150,8 +276,8 @@ export function momoSnapshot(): SessionSnapshot {
     presenterOnline: true,
     phoneOnline: true,
     slide: {
-      id: scene.id,
-      title: scene.title,
+      id: shown.id,
+      title: shown.title,
       index: state.index,
       total: momoScenes.length,
     },

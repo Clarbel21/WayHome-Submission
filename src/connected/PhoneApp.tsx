@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  BatteryLow,
   Home,
   MessageCircle,
   Settings2,
@@ -72,6 +73,8 @@ const MessageIcon = ({ kind }: { kind: PhoneMessage["kind"] }) =>
     <MapPin size={20} />
   ) : kind === "call" ? (
     <Phone size={20} />
+  ) : kind === "battery" ? (
+    <BatteryLow size={20} />
   ) : (
     <Check size={20} />
   );
@@ -165,6 +168,12 @@ export function PhoneApp() {
     if (!snapshot?.id) return;
     receipt.current = storedIds(`wayhome-alert-receipts:${snapshot.id}`);
     setReadIds(storedIds(`wayhome-alert-read:${snapshot.id}`));
+    // Side by side, a new situation replaces whatever the last one left open.
+    if (embeddedPhone) {
+      setToast(null);
+      setDetail(null);
+      setMapOpen(false);
+    }
   }, [snapshot?.id]);
   useEffect(() => {
     if (!snapshot?.id || !isOnline || !alert) return;
@@ -757,7 +766,11 @@ export function PhoneApp() {
           className={`cg-notification cg-kind-${toast.kind}`}
           role="status"
           aria-label={
-            toast.kind === "sos" ? "SOS notification" : "Home area notification"
+            toast.kind === "sos"
+              ? "SOS notification"
+              : toast.kind === "battery"
+                ? "Battery notification"
+                : "Home area notification"
           }
         >
           <span className="cg-message-icon">
@@ -777,7 +790,9 @@ export function PhoneApp() {
             <p>
               {toast.kind === "sos"
                 ? "Open to review the request"
-                : "Momo is checking in."}
+                : toast.kind === "battery"
+                  ? `Remind ${person.first} to charge it tonight.`
+                  : "Momo is checking in."}
             </p>
           </button>
           <button

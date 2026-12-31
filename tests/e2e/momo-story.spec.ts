@@ -7,25 +7,58 @@ test("the side-by-side demo runs the real phone app and the current bracelet", a
   const phone = page.frameLocator('iframe[title="Sam’s phone app"]');
   const bracelet = page.getByLabel("WayHome bracelet with Momo");
   const next = page.getByRole("button", { name: "Next", exact: true });
+  const chip = (name: string) => page.getByRole("button", { name });
+  const step = page.locator('[aria-current="step"]');
   await expect(phone.getByText("Inside the home area")).toBeVisible();
+  await expect(step).toHaveCount(0);
   await next.click();
-  await expect(phone.getByText("Mum may be lost").first()).toBeVisible();
-
-  // Any scene can be opened directly.
-  await page.getByRole("button", { name: "Home: bakery" }).click();
-  await expect(page.getByTestId("watch-direction-arrow")).toHaveAttribute(
-    "data-turn",
-    "left",
-  );
-  await page.getByRole("button", { name: "Calls her son" }).click();
+  await expect(phone.getByText("Mum left the home area").first()).toBeVisible();
+  await next.click();
   await phone.getByRole("button", { name: "Answer" }).click();
   await expect(phone.getByText("CONNECTED", { exact: true })).toBeVisible();
-  await expect(bracelet.locator(".voice-watch-call.is-connected")).toBeVisible();
+  await expect(
+    bracelet.locator(".voice-watch-call.is-connected"),
+  ).toBeVisible();
+
+  // Next plays the whole walk before the following situation.
+  const arrow = page.getByTestId("watch-direction-arrow");
   await next.click();
+  await expect(phone.getByText("CONNECTED", { exact: true })).toBeHidden();
+  await expect(arrow).toHaveAttribute("data-turn", "straight");
+  await expect(phone.getByText("Outside the home area")).toBeVisible();
+  await next.click();
+  await expect(arrow).toHaveAttribute("data-turn", "left");
+  await next.click();
+  await expect(step).toContainText("3/4");
+  await next.click();
+  await expect(phone.getByText("Inside the home area")).toBeVisible();
+  await next.click();
+  await expect(step).toContainText("Talks to Momo");
+  await expect(
+    phone.getByText("A little room for an ordinary day."),
+  ).toBeVisible();
+  await expect(phone.getByRole("status", { name: /notification/ })).toHaveCount(
+    0,
+  );
+  await next.click();
+  await expect(bracelet.getByLabel("Connected, battery 12%")).toBeVisible();
+  await expect(
+    phone.getByText("Bracelet battery is low").first(),
+  ).toBeVisible();
+  await next.click();
+  await expect(bracelet.getByLabel("Connected, battery 12%")).toHaveCount(0);
   await phone.getByRole("button", { name: "Yes, call them for me" }).click();
   await expect(phone.getByText("Help is on the way")).toBeVisible();
-  await next.click();
+  await expect(chip("Start again")).toBeVisible();
+
+  // Any situation can be opened directly, again and in any order.
+  await chip("Low battery").click();
   await expect(phone.getByText("Help is on the way")).toBeHidden();
+  await expect(phone.getByText("Inside the home area")).toBeVisible();
+  await chip("Calls police").click();
+  await expect(
+    phone.getByRole("button", { name: "Yes, call them for me" }),
+  ).toBeVisible();
 });
 
 test("bracelet pages follow the finger, with Momo in the middle", async ({
@@ -62,7 +95,7 @@ test("bracelet pages follow the finger, with Momo in the middle", async ({
   await swipe(60);
   await screen.click();
   await expect(page.locator('[aria-current="step"]')).toContainText(
-    "Momo notices",
+    "Walks out of safe zone",
   );
 });
 
@@ -77,11 +110,11 @@ test("holding the bracelet for 3 s sends an SOS the caregiver must resolve", asy
     .click({ delay: 3200 });
   await expect(phone.getByText("Mum asked for help").first()).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Momo notices" }),
+    page.getByRole("button", { name: "Low battery" }),
   ).toBeDisabled();
   await page.getByRole("button", { name: /Help received/ }).click();
   await page.getByRole("button", { name: /Caregiver confirms/ }).click();
-  await expect(page.getByRole("button", { name: "Momo notices" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Low battery" })).toBeEnabled();
 });
 
 for (const [width, height] of [

@@ -2,7 +2,7 @@
 
 > **New presentation:** the website now opens the continuous 14-slide stage story, with visuals on the left, Sprout in the center and brief copy on the right. Space advances the performance; **P** opens presenter controls, watch pairing and **Reset Presentation**. The older interactive prototype remains at `#/together`, the caregiver dashboard at `#/caregiver`, and the product overview at `#/overview`.
 >
-> `#/together` runs the current caregiver phone app beside the current bracelet (ID tag, Momo, heartbeat) with Momo’s story as the demo controls. The earlier four-button watch and its demo moments are at `#/together?classic`.
+> `#/together` runs the current caregiver phone app beside the current bracelet (ID tag, Momo, heartbeat) with six separate situations as the demo controls (leaving the safe zone, calling family, walking home, talking to Momo, low battery, police). The earlier four-button watch and its demo moments are at `#/together?classic`.
 
 The presentation watch kit is available from **P → First-time watch setup** and at `story/watch-kit/WayHome-watch-install.zip`. It contains compiled firmware, source, matching SD assets and installation instructions. Clarine must install and verify it on the physical watch. With supported paired firmware, Momo’s recorded voice plays on the watch; otherwise it plays on the laptop. See [presentation guide](src/presentation/README.md) and [watch installation](firmware/wayhome-watch/PRESENTATION.md).
 

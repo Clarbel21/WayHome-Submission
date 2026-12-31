@@ -2,7 +2,7 @@ import type { SessionSnapshot } from "./types";
 import { wearerPerson, type PhonePerson } from "./phoneProfile";
 export interface PhoneMessage {
   id: string;
-  kind: "zone" | "sos" | "call" | "resolved" | "update";
+  kind: "zone" | "sos" | "call" | "resolved" | "update" | "battery";
   title: string;
   body: string;
   at: number;
@@ -74,6 +74,15 @@ export function phoneMessages(
         at: event.at,
       });
   }
+  const battery = events.find((e) => e.text === "Presentation: Low battery.");
+  if (battery)
+    messages.push({
+      id: `${snapshot.id}:battery`,
+      kind: "battery",
+      title: "Bracelet battery is low",
+      body: `12% left. Remind ${who} to charge the bracelet tonight.`,
+      at: battery.at,
+    });
   if (snapshot.incident.active && snapshot.incident.key)
     messages.push({
       id: `${snapshot.id}:sos:${snapshot.incident.key}`,
@@ -152,7 +161,8 @@ export function newestAlert(messages: PhoneMessage[]) {
   // An urgent request is always above a location message, regardless of order.
   return (
     messages.find((m) => m.kind === "sos") ||
-    messages.find((m) => m.kind === "zone")
+    messages.find((m) => m.kind === "zone") ||
+    messages.find((m) => m.kind === "battery")
   );
 }
 
