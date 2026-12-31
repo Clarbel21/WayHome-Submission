@@ -82,6 +82,11 @@ test("the demo header leads back to the homepage", async ({ page }) => {
   const header = page.getByRole("banner").first();
   await expect(header.getByText("Earlier version")).toHaveCount(0);
   await expect(header.getByText("Caregiver Mode")).toHaveCount(0);
+  await expect(header.getByText("Exit demonstration")).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "WayHome" })).toHaveAttribute(
+    "href",
+    "#/overview",
+  );
   await header.getByRole("link", { name: "Back to homepage" }).click();
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(page.getByText("One gentle companion").first()).toBeVisible();

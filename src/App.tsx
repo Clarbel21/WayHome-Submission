@@ -150,9 +150,9 @@ const actions: { label: string; event: Event; description: string }[] = [
     description: "Show an offline device warning",
   },
 ];
-function Brand() {
+function Brand({ to = "/" }: { to?: string }) {
   return (
-    <Link to="/" className="brand">
+    <Link to={to} className="brand">
       <span>
         <img
           className="brand-logo"
@@ -881,7 +881,7 @@ function Companion() {
       className={`companion-page shared-experience ${s.settings.largeText ? "large-text" : ""} ${s.settings.reducedMotion ? "reduce-motion" : ""}`}
     >
       <header className="public-header">
-        <Brand />
+        <Brand to={latest ? "/overview" : "/"} />
         <div className="stage-header-actions">
           <LangSwitch />
           {!latest && (
@@ -889,9 +889,11 @@ function Companion() {
               {t("demoControls")} <ArrowRight size={16} />
             </Link>
           )}
-          <Link className="text-button" to="/" onClick={s.closeDemo}>
-            {t("exitDemo")}
-          </Link>
+          {!latest && (
+            <Link className="text-button" to="/" onClick={s.closeDemo}>
+              {t("exitDemo")}
+            </Link>
+          )}
           {latest ? (
             <Link className="button light" to="/overview" onClick={s.closeDemo}>
               <Home size={17} /> {t("backToHomepage")}
